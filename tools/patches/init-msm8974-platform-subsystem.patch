@@ -1,0 +1,15 @@
+--- a/init/devices.cpp
++++ b/init/devices.cpp
+@@ -192,8 +192,10 @@
+ 
+     while (directory != "/" && directory != ".") {
+         std::string subsystem_link_path;
+-        if (Realpath(directory + "/subsystem", &subsystem_link_path) &&
+-            subsystem_link_path == sysfs_mount_point_ + "/bus/platform") {
++        // On old msm8974 kernels bionic Realpath() fails on sysfs subsystem
++        // links even though they resolve; match the raw link target instead.
++        bool have_subsystem = Readlink(directory + "/subsystem", &subsystem_link_path);
++        if (have_subsystem && subsystem_link_path.find("/bus/platform") != std::string::npos) {
+             // We need to remove the mount point that we added above before returning.
+             directory.erase(0, sysfs_mount_point_.size());
+             *platform_device_path = directory;

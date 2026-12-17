@@ -1,0 +1,27 @@
+--- a/include/asm-generic/fcntl.h
++++ b/include/asm-generic/fcntl.h
+@@ -83,6 +83,12 @@
+ #ifndef O_PATH
+ #define O_PATH		010000000
+ #endif
+ 
++#ifndef __O_TMPFILE
++#define __O_TMPFILE	020000000
++#define O_TMPFILE (__O_TMPFILE | O_DIRECTORY)
++#define O_TMPFILE_MASK (__O_TMPFILE | O_DIRECTORY | O_CREAT)
++#endif
++
+ #ifndef O_NDELAY
+ #define O_NDELAY	O_NONBLOCK
+ #endif
+--- a/kernel/timeconst.pl
++++ b/kernel/timeconst.pl
+@@ -370,7 +370,7 @@
+ 	}
+ 
+ 	@val = @{$canned_values{$hz}};
+-	if (!defined(@val)) {
++	if (!@val) {
+ 		@val = compute_values($hz);
+ 	}
+ 	output($hz, @val);
