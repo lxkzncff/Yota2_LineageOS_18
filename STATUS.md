@@ -24,8 +24,8 @@
 | `recovery/recovery_twrp_yd201_alpha2.img` | **verified** | TWRP, используется для ремонта/восстановления |
 | `modem/rmt_storage.stock` | **verified** | Стоковый 6.0.1 `rmt_storage`; после замены модем/QMI перестали циклически падать |
 | `root/su` | **verified** (только отладка) | Lineage `su`; в релиз не добавлять |
-| `epd/epd-manager` | **candidate** | EPD-менеджер; кандидат, требует подтверждения на OLED |
-| `epd/YotaEpdShellProto.apk` | **candidate** | EPD-оболочка с active-only pin; проверка на EPD пройдена, на OLED не подтверждена |
+| `epd/epd-manager` | **candidate** | EPD-менеджер; исходники интегрированы в device tree (`PRODUCT_PACKAGES`, `epd-manager.rc`); текущая пересборка ещё не подтверждена на OLED |
+| `epd/YotaEpdShellProto.apk` | **candidate** | EPD-оболочка с active-only pin; проверка на EPD пройдена, на OLED не подтверждена; исходник и продуктовая интеграция в device tree |
 | `system/18.1-work-system.img` | **candidate** | Полный system/vendor из `18.1-work`; прошивался 2026-12-17, загрузка после восстановления не подтверждена |
 | `systemui-stock/SystemUI.apk`, `.odex`, `.vdex` | **candidate** | Штатный SystemUI, извлечён из `flash/system.img` (для отката) |
 | `systemui-active/SystemUI.apk`, `.odex`, `.vdex` | **candidate** | SystemUI с active-only pin; проверки на OLED нет |
@@ -36,6 +36,11 @@
 Отдельно, по журналу known-good: **active-only pin проверен на EPD-панели**, на
 OLED — не подтверждён. Проверка относится к самому приёму/эксперименту; бинарные
 EPD-артефакты выше всё равно числятся как candidate.
+
+Исходники EPD-стека (`epd-manager`, `YotaEpdShellProto`, debug-`bootlog`)
+находятся в `device/yota/yotaphone2/`; `epd-manager` и `YotaEpdShellProto`
+включены в `PRODUCT_PACKAGES`. Инструкция для следующего агента:
+[docs/yota-epd/AGENT.md](docs/yota-epd/AGENT.md).
 
 Полные SHA-256 вынесенных артефактов и размеры — в
 [known-good/CHECKSUMS.sha256](known-good/CHECKSUMS.sha256) и
@@ -74,6 +79,14 @@ EPD-артефакты выше всё равно числятся как candid
 - **EPD-приложения:** стоковые приложения зависят от удалённого Yota-слоя
   платформы; рассматривается перенос/прототипы. См.
   [docs/yota-apps-port](docs/yota-apps-port/REPORT.md).
+- **EPD-стек:** `epd-manager` + always-on `YotaEpdShellProto`; active-only pin
+  проверен на EPD. См. [docs/yota-epd/README.md](docs/yota-epd/README.md) и
+  [AGENT.md](docs/yota-epd/AGENT.md).
+- **Восстановление system:** пересборка из базы и overlay, аудит init/ueventd.
+  См. [docs/yota-rebuild/REPORT.md](docs/yota-rebuild/REPORT.md) и
+  [AUDIT-init-ueventd.md](docs/yota-rebuild/AUDIT-init-ueventd.md).
+- **SIM/RIL:** QMI/RIL-библиотеки и SIM-путь. См.
+  [docs/yota-sim/REPORT.md](docs/yota-sim/REPORT.md).
 
 ## 4. Что можно публиковать сейчас
 
@@ -98,7 +111,8 @@ EPD-артефакты выше всё равно числятся как candid
 
 Копии отчётов в `docs/` и снимок device tree были санитизированы при подготовке
 публикации: абсолютные личные пути заменены плейсхолдерами (`<workspace>`,
-`<lineage-18.1>`, `<kernel-dk>`, `<home>`, `<userprofile>`). Исходные отчёты и
+`<lineage-18.1>`, `<kernel-dk>`, `<home>`, `<userprofile>`), а личный
+пользователь/серийный номер — на `<user>`/`<serial>`. Исходные отчёты и
 исходное дерево в рабочей папке проекта не изменялись. В снимке device tree
 санитизирован только `epd/YotaEpdShell/README.md` (две строки с путями).
 

@@ -35,6 +35,12 @@ PRODUCT_PACKAGES += \
     epd-mirror \
     EpdMirror
 
+# Verified EPD stack: root fb3 manager and the always-on EPD shell.
+# See docs/yota-epd/AGENT.md for permissions and verification steps.
+PRODUCT_PACKAGES += \
+    epd-manager \
+    YotaEpdShellProto
+
 # Prebuilt GNSS/QMI blobs and transport daemons.
 $(call inherit-product-if-exists, vendor/yota/yotaphone2/yotaphone2-vendor.mk)
 

@@ -1,0 +1,24 @@
+# Debug-only overlay: main-screen boot progress plus EPD boot animation.
+# Build with "m bootlog" and install/enable only for bring-up. Do not ship
+# in user builds. If debug_autoreboot.rc already defines bootlog/epdlog,
+# remove those duplicate definitions before installing this file.
+
+service bootlog /system/bin/bootlog
+    class core
+    user root
+    disabled
+    oneshot
+
+service epdlog /system/bin/bootlog --epd-anim
+    user root
+    group graphics drmrpc
+    oneshot
+
+on boot
+    stop epd-mirror
+    start bootlog
+    start epdlog
+
+on property:sys.boot_completed=1
+    stop bootlog
+    stop epdlog

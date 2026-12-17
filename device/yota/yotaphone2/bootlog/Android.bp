@@ -1,6 +1,7 @@
 cc_binary {
     name: "bootlog",
     srcs: ["bootlog.cpp"],
+    init_rc: ["bootlog-debug.rc"],
 
     cflags: [
         "-Wall",

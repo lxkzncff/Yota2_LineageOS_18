@@ -9,6 +9,7 @@ cc_binary {
 cc_binary {
     name: "epd-manager",
     srcs: ["epd_manager.cpp"],
+    init_rc: ["epd-manager.rc"],
     shared_libs: ["liblog"],
     cflags: ["-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter"],
 }

@@ -1,0 +1,9 @@
+service epd-manager /system/bin/epd-manager
+    class core
+    user root
+    group root system graphics input
+    disabled
+
+on property:sys.boot_completed=1
+    stop epd-mirror
+    start epd-manager

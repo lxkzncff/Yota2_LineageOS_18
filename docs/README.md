@@ -1,6 +1,6 @@
 # Исследовательские отчёты
 
-Здесь находятся **санитизированные копии** восьми отчётов по bring-up
+Здесь находятся **санитизированные копии** одиннадцати отчётов по bring-up
 YotaPhone 2 (YD201, msm8974) на LineageOS 18.1 / Android 11. Каждый отчёт
 лежит в подкаталоге как `REPORT.md`. Это исследовательские материалы
 (read-only анализ образов, исходников и логов), а **не** отчёт о готовности
@@ -30,15 +30,34 @@ YotaPhone 2 (YD201, msm8974) на LineageOS 18.1 / Android 11. Каждый от
 | [yota-modem](yota-modem/REPORT.md) | Модем/RIL/QMI | Разбор watchdog модема, роли `rmt_storage`, активации RIL, `netmgrd`/`librmnetctl`, ограничений subsystem restart |
 | [yota-wifi](yota-wifi/REPORT.md) | Wi-Fi | WCNSS/prima: отсутствуют host driver и userspace-стек; стоковые бинарники напрямую не подходят, предлагается сборка из исходников |
 | [yota-apps-port](yota-apps-port/REPORT.md) | EPD-приложения | Стоковые EPD-приложения зависят от удалённого Yota-слоя платформы; просто установить их на A11 нельзя, рассматривается перенос и прототипы |
+| [yota-rebuild](yota-rebuild/REPORT.md) | Пересборка system | Реконструкция рабочей Yota-системы из базы и ручного vendor-overlay; аудит состава, boot и воспроизведение |
+| [yota-recovery](yota-recovery/REPORT.md) | Восстановление после инцидента | Почему рабочая system потеряна, что именно прошивалось, какие артефакты сохранились и безопасный порядок восстановления |
+| [yota-sim](yota-sim/REPORT.md) | SIM/RIL/QMI | Разбор SIM/RIL: QMI/RIL-библиотеки, `rild.libpath`, `rmt_storage`, telephony XML/VINTF и план P0/P1 |
+
+Дополнительный отчёт по итогам аудита init/ueventd:
+[yota-rebuild/AUDIT-init-ueventd.md](yota-rebuild/AUDIT-init-ueventd.md).
+
+## EPD
+
+- [yota-epd/README.md](yota-epd/README.md) — что такое EPD-стек, что
+  проверено и какие компоненты за что отвечают.
+- [yota-epd/AGENT.md](yota-epd/AGENT.md) — инструкция следующему агенту:
+  сборка, установка, init-сервисы, права и проверка EPD.
+- Исходники: `device/yota/yotaphone2/epd/` и
+  `device/yota/yotaphone2/bootlog/`. `epd-manager` и `YotaEpdShellProto`
+  включены в `PRODUCT_PACKAGES`; `bootlog`/`epdlog` — debug-only.
 
 ## Что было сделано при подготовке публикации
 
-- Скопированы только файлы `REPORT.md` (без `extracted/`- и `work/`-каталогов).
+- Скопированы только файлы `REPORT.md` (и один `AUDIT-init-ueventd.md`), без
+  `extracted/`- и `work/`-каталогов.
 - Удалены абсолютные личные пути: заменены на плейсхолдеры
   - `<workspace>` — локальная рабочая папка проекта на Windows;
   - `<lineage-18.1>` — локальное дерево сборки LineageOS 18.1 (WSL);
   - `<kernel-dk>` — локальное дерево ядра;
   - `<home>`, `<userprofile>` — домашние каталоги.
+  - `<user>`, `<serial>` — личный пользователь и серийный номер устройства,
+    если они встречались в исходных отчётах.
 - Исходные отчёты в рабочей папке проекта не изменялись.
 
 ## Ограничения

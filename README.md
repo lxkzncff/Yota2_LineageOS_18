@@ -32,11 +32,11 @@ release.
 
 | Путь | Содержимое |
 |---|---|
-| [`docs/`](docs/README.md) | Восемь санитизированных исследовательских отчётов и [инструкция по сборке](docs/BUILD.md): сенсоры, порядок загрузки, GPS/GNSS, NFC, камера, модем, Wi-Fi, порт EPD-приложений |
+| [`docs/`](docs/README.md) | Одиннадцать санитизированных исследовательских отчётов и [инструкция по сборке](docs/BUILD.md): сенсоры, порядок загрузки, GPS/GNSS, NFC, камера, модем, Wi-Fi, порт EPD-приложений, пересборка system, восстановление, SIM/RIL; EPD-инструкция для агента |
 | [`device/yota/yotaphone2/`](device/yota/yotaphone2/) | Снимок исходников device tree, включая `epd/` (EPD manager, mirror, YotaEpdShell), `bootlog/`, `sensors_mock/`, GPS-конфиги и kernel defconfig |
 | [`known-good/`](known-good/README.md) | README, MANIFEST, `CHECKSUMS.sha256`, скрипт проверки и `metadata.json`. **Только метаданные, без бинарников** |
 | [`STATUS.md`](STATUS.md) | Честная матрица статусов артефактов: verified / candidate / quarantine |
-| [`PUBLISHING.md`](PUBLISHING.md) | Чек-лист публикации и команды для будущего `git push` (push не выполнялся) |
+| [`PUBLISHING.md`](PUBLISHING.md) | Чек-лист публикации и команды для `git push` |
 | [`.gitignore`](.gitignore) | Исключения для образов, APK, build outputs, карантина, логов и ключей |
 
 ## Чего в репозитории нет
@@ -77,7 +77,8 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 - **root** `root/su` — Lineage `su`; **только для отладки**, в релиз не
   добавлять.
 - **EPD active-pin** — активный (active-only) pin проверен на EPD-панели
-  (по журналу known-good); на OLED не подтверждён.
+  (по журналу known-good); на OLED не подтверждён. Инструкция по EPD-стеку:
+  [docs/yota-epd/AGENT.md](docs/yota-epd/AGENT.md).
 
 ### Candidate (подготовлено, но не подтверждено)
 
@@ -108,6 +109,7 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
   LineageOS 18.1.
 - Ядерный конфиг: `device/yota/yotaphone2/kernel/yotaphone2_defconfig`.
   Исходники EPD: `device/yota/yotaphone2/epd/` (включая `YotaEpdShell`).
+  Порядок сборки, права и проверка EPD — [docs/yota-epd/AGENT.md](docs/yota-epd/AGENT.md).
 - Vendor blobs / vendor tree в репозитории отсутствуют. Рабочий
   `vendor/yota/yotaphone2` (GNSS/QMI и GPU/display) собран из эталонного
   LineageOS 18.1 bacon (msm8974) vendor-образа; источник — доверенный архив
