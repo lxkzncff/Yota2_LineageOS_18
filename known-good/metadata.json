@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "updated": "2026-12-17",
+  "device": {
+    "model": "YotaPhone 2 YD201",
+    "codename": "yotaphone2",
+    "soc": "msm8974",
+    "target": "LineageOS 18.1 / Android 11"
+  },
+  "repository": {
+    "url": "https://github.com/lxkzncff/Yota2_LineageOS_18",
+    "branch": "main"
+  },
+  "policy": {
+    "binary_artifacts_in_git": false,
+    "github_file_limit_mb": 100,
+    "lfs_used": false,
+    "submodules_used": false
+  },
+  "notes": "All binary artifacts are stored outside git. The hashes below refer to the complete local known-good set and match CHECKSUMS.sha256. This file, README.md and MANIFEST.md are publication versions; they are not covered by CHECKSUMS.sha256.",
+  "artifact_groups": [
+    {
+      "id": "boot",
+      "status": "verified",
+      "verification_scope": "pre-incident (until the SystemUI incident); not re-verified afterwards",
+      "in_git": false,
+      "note": "Working boot image with QCDT/DTB; used before the SystemUI incident.",
+      "files": [
+        {
+          "path": "boot/dkgetrandom2.img",
+          "size_bytes": 11579392,
+          "sha256": "6ea8aabb790bf74d1b0a00ad15dad397054b6006e54c62ff6050693e3457ac22"
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "status": "verified",
+      "in_git": false,
+      "note": "TWRP recovery; used for repair/recovery.",
+      "files": [
+        {
+          "path": "recovery/recovery_twrp_yd201_alpha2.img",
+          "size_bytes": 16494592,
+          "sha256": "82e9b40188f4c2cbfcd00e0387e874e9af5723c6fe2a173f42562d4dd8ba663d"
+        }
+      ]
+    },
+    {
+      "id": "modem",
+      "status": "verified",
+      "in_git": false,
+      "note": "Stock 6.0.1 rmt_storage; after installation the modem/QMI stopped restarting cyclically.",
+      "files": [
+        {
+          "path": "modem/rmt_storage.stock",
+          "size_bytes": 27764,
+          "sha256": "ff614564a6ae28922944a67291b1f662f4fa01a4bd734952232d921ef4a99ede"
+        }
+      ]
+    },
+    {
+      "id": "root",
+      "status": "verified",
+      "verification_scope": "debug only",
+      "in_git": false,
+      "note": "Lineage su binary; debug only, must not be shipped in a release.",
+      "files": [
+        {
+          "path": "root/su",
+          "size_bytes": 6332,
+          "sha256": "b1e967529185744f4b39f71bea512194f5ea73bc56266db8d86d62ce30a09cea"
+        }
+      ]
+    },
+    {
+      "id": "epd",
+      "status": "candidate",
+      "in_git": false,
+      "note": "EPD manager and YotaEpdShell prototype with active-only pin. The EPD-side check passed per the project journal; OLED behavior is not confirmed. Binary artifacts remain candidates.",
+      "files": [
+        {
+          "path": "epd/epd-manager",
+          "size_bytes": 10492,
+          "sha256": "0a97203b14d22a9d9b8f6e6e682c667baa961d30bb0571acc22938c8e51e3db6"
+        },
+        {
+          "path": "epd/YotaEpdShellProto.apk",
+          "size_bytes": 46109,
+          "sha256": "4f52d429fdf246c9064e4eddd73b56a2ee5d5a43b7f5026f115e23289ae0fca8"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "status": "candidate",
+      "in_git": false,
+      "note": "Full system/vendor image from 18.1-work; flashed on 2026-12-17, boot after recovery is not yet confirmed.",
+      "files": [
+        {
+          "path": "system/18.1-work-system.img",
+          "size_bytes": 1388314624,
+          "sha256": "71ab0fff65aa3182a8deab0705284a93234fb10be51bcbee789e0b3ba187967e"
+        }
+      ]
+    },
+    {
+      "id": "systemui-stock",
+      "status": "candidate",
+      "in_git": false,
+      "note": "Stock SystemUI extracted from flash/system.img; kept for rollback.",
+      "files": [
+        {
+          "path": "systemui-stock/SystemUI.apk",
+          "size_bytes": 27122998,
+          "sha256": "0022547989fc7a1a53c3e11b52ca06c5cfad1b5cd411256d8adc2bd2dde42d8e"
+        },
+        {
+          "path": "systemui-stock/SystemUI.odex",
+          "size_bytes": 15470400,
+          "sha256": "abe11aecec21e338eec915f5bd7b829a5147d6917340cff7ba90049162edd2be"
+        },
+        {
+          "path": "systemui-stock/SystemUI.vdex",
+          "size_bytes": 59061,
+          "sha256": "42c2b3f169b0572415afd75894e9151ea817051571e2443f1617519c8394e779"
+        }
+      ]
+    },
+    {
+      "id": "systemui-active",
+      "status": "candidate",
+      "in_git": false,
+      "note": "SystemUI with active-only location pin; not verified on OLED.",
+      "files": [
+        {
+          "path": "systemui-active/SystemUI.apk",
+          "size_bytes": 27122998,
+          "sha256": "e2767478afa886676a713a5c31f81d93059db897f0859b61aa8771ac3b06cc2a"
+        },
+        {
+          "path": "systemui-active/SystemUI.odex",
+          "size_bytes": 15470536,
+          "sha256": "23f92c578196be5f5933821b2e913c57e3e3882f3b5518e6b497425cd51b9a8e"
+        },
+        {
+          "path": "systemui-active/SystemUI.vdex",
+          "size_bytes": 59061,
+          "sha256": "f2a452b57bb95f2afa72389f798c5b07c84ec06aba0a47f8d33f4f59e63bd928"
+        }
+      ]
+    }
+  ],
+  "quarantine": [
+    {
+      "path": "quarantine/flash-system.img",
+      "status": "quarantine",
+      "in_git": false,
+      "size_bytes": 1156182440,
+      "reason": "Incomplete system/vendor with only part of the HALs; do NOT flash or publish."
+    },
+    {
+      "path": "quarantine/incomplete-flash-system.img",
+      "status": "quarantine",
+      "in_git": false,
+      "size_bytes": 1156182440,
+      "reason": "Incomplete system/vendor with only part of the HALs; do NOT flash or publish."
+    },
+    {
+      "path": "quarantine/bad-systemui",
+      "status": "quarantine",
+      "in_git": false,
+      "reason": "Mismatched SystemUI APK/odex/vdex; led to incomplete boot; do NOT use or publish.",
+      "files": [
+        {
+          "name": "SystemUI.apk",
+          "size_bytes": 27122998
+        },
+        {
+          "name": "SystemUI.odex",
+          "size_bytes": 15470400
+        },
+        {
+          "name": "SystemUI.vdex",
+          "size_bytes": 59061
+        }
+      ]
+    }
+  ],
+  "included_in_git": [
+    "README.md",
+    "MANIFEST.md",
+    "CHECKSUMS.sha256",
+    "metadata.json",
+    "scripts/verify.ps1"
+  ]
+}

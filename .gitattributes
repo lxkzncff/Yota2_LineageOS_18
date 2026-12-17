@@ -1,0 +1,13 @@
+# Текстовые файлы — в UTF-8/LF, чтобы исходники Android не зависели от ОС.
+* text=auto eol=lf
+
+# Бинарные ресурсы device tree
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.img binary
+*.apk binary
+*.odex binary
+*.vdex binary

@@ -1,0 +1,128 @@
+# ============================================================
+# YotaPhone 2 (YD201) / LineageOS 18.1
+# Что НЕ храним в git: образы, бинарники, build outputs,
+# карантин, логи/дампы, персональные данные и ключи.
+# ============================================================
+
+# --- образы, прошивки, firmware ---
+*.img
+*.bin
+*.hex
+*.simg
+*.sparse
+*.dat
+*.mdt
+*.mbn
+*.b00
+*.b01
+*.b02
+*.b03
+*.b04
+*.b05
+*.b06
+*.b07
+*.b08
+*.b09
+*.elf
+*.fw
+*.dtb
+*.dtbo
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# --- собранные бинарники и артефакты Android ---
+*.apk
+*.apex
+*.jar
+*.dex
+*.odex
+*.vdex
+*.oat
+*.art
+*.so
+*.ko
+*.o
+*.a
+*.class
+*.exe
+*.dll
+*.dylib
+*.pyc
+__pycache__/
+
+# --- build outputs ---
+out/
+target/
+build/
+dist/
+obj/
+bin/
+gen/
+.gradle/
+.cxx/
+.cache/
+ccache/
+*.ninja
+.ninja_deps
+.ninja_log
+compile_commands.json
+
+# --- quarantine ---
+quarantine/
+**/quarantine/
+
+# --- логи, дампы, временные файлы ---
+*.log
+*.logcat
+logcat*
+last_kmsg*
+dmesg*
+kmsg*
+ramoops*
+*logcat*.txt
+*_log.txt
+logs/
+log/
+debug/
+tmp/
+temp/
+*.bak
+*.orig
+*.rej
+*.swp
+*~
+
+# --- личные данные, учётные данные, ключи ---
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+*.adbkey
+adbkey.pub
+.android/
+.ssh/
+.env
+.env.*
+secrets/
+credentials*
+*.serial
+serial*.txt
+device-info*
+local.properties
+
+# --- IDE и ОС ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
