@@ -1,0 +1,22 @@
+# Android fstab file for YotaPhone 2 (YD201, msm8974).
+#
+#<src>                                              <mnt_point>  <type>  <mnt_flags and options>  <fs_mgr_flags>
+#
+# First stage: the stock Yota dt.img has no /firmware/android/fstab node, so
+# init falls back to the default fstab path /fstab.<ro.boot.hardware>. With
+# androidboot.hardware=qcom that is /fstab.qcom in the boot ramdisk. Only the
+# 'system' entry carries first_stage_mount and is used at that point.
+/dev/block/platform/msm_sdcc.1/by-name/system        /system      ext4    ro,barrier=1,discard    wait,first_stage_mount
+
+# Second stage (mount_all --early / --late from init.qcom.rc)
+# TODO: no encryption yet for bring-up. Stock 6.0.1 used encryptable=footer;
+# a later task must enable FBE/FDE (no reserve partition on YD201).
+/dev/block/platform/msm_sdcc.1/by-name/userdata      /data        ext4    noatime,nosuid,nodev,barrier=1,data=ordered,noauto_da_alloc,errors=panic,journal_async_commit wait,check,formattable,latemount
+/dev/block/platform/msm_sdcc.1/by-name/cache         /cache       ext4    noatime,nosuid,nodev,barrier=1,data=ordered,noauto_da_alloc,errors=panic,journal_async_commit wait,check,formattable
+/dev/block/platform/msm_sdcc.1/by-name/persist       /persist     ext4    nosuid,nodev,barrier=1,data=ordered,nodelalloc,nomblk_io_submit,errors=panic wait,check,notrim
+/dev/block/platform/msm_sdcc.1/by-name/boot          /boot        emmc    defaults                defaults
+/dev/block/platform/msm_sdcc.1/by-name/recovery      /recovery    emmc    defaults                defaults
+/dev/block/platform/msm_sdcc.1/by-name/misc          /misc        emmc    defaults                defaults
+/dev/block/platform/msm_sdcc.1/by-name/modem         /firmware    vfat    ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0 wait
+
+/devices/platform/xhci-hcd*                          auto         auto    defaults                voldmanaged=usb:auto

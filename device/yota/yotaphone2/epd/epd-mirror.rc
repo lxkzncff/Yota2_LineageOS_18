@@ -1,0 +1,4 @@
+service epd-mirror /system/bin/epd-mirror
+    class late_start
+    user root
+    group root system graphics

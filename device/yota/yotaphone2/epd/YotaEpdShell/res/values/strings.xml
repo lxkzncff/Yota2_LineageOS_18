@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yota EPD Shell (prototype)</string>
+    <string name="weather_city">Москва</string>
+    <string name="weather_temp">−3°</string>
+    <string name="weather_cond">Снег, ветер 3 м/с</string>
+    <string name="news_label">НОВОСТИ</string>
+    <string name="news_headline">Курс рубля стабилен, синоптики обещают снег до конца недели</string>
+    <string name="news_source">Lenta.ru · 12:30</string>
+    <string name="sms_label">СООБЩЕНИЯ</string>
+    <string name="sms_sender">Мама</string>
+    <string name="sms_text">Позвони, как освободишься. Всё хорошо?</string>
+    <string name="calls_label">ПРОПУЩЕННЫЕ ЗВОНКИ</string>
+    <string name="calls_name">Иван Петров</string>
+    <string name="calls_detail">+7 999 123-45-67 · 12:20</string>
+    <string name="clock_alarm">Будильник 07:00</string>
+</resources>

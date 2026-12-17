@@ -1,0 +1,25 @@
+cc_binary {
+    name: "bootlog",
+    srcs: ["bootlog.cpp"],
+
+    cflags: [
+        "-Wall",
+        "-Wno-deprecated-declarations",
+        "-Wno-unused-parameter",
+        "-DGL_GLEXT_PROTOTYPES",
+        "-DEGL_EGLEXT_PROTOTYPES",
+    ],
+
+    shared_libs: [
+        "libbase",
+        "libbinder",
+        "libcutils",
+        "libEGL",
+        "libGLESv1_CM",
+        "libgui",
+        "libhwui",
+        "liblog",
+        "libui",
+        "libutils",
+    ],
+}

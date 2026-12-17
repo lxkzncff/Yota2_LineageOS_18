@@ -1,0 +1,20 @@
+// Prototype module for the EPD shell/home rewrite.
+// Intended to be added to device/yota/yotaphone2/ via a small Soong include, e.g.:
+//   PRODUCT_PACKAGES += YotaEpdShellProto
+// and built with `m YotaEpdShellProto`. It uses only public APIs today, but is
+// marked platform_apis like the other EPD app in the device tree so it can later
+// call the new EPD manager service directly.
+
+android_app {
+    name: "YotaEpdShellProto",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    platform_apis: true,
+    optimize: {
+        enabled: false,
+    },
+    dex_preopt: {
+        enabled: false,
+    },
+}

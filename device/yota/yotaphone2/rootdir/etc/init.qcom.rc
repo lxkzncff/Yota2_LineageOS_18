@@ -1,0 +1,51 @@
+#
+# YotaPhone 2 (YD201) hardware init.
+#
+# Imported by system init.rc as /vendor/etc/init/hw/init.${ro.hardware}.rc
+# (androidboot.hardware=qcom on this device).
+#
+# 18.1 first-stage mount needs fstab before any vendor file is reachable; Yota's
+# stock dt.img has no /firmware/android/fstab node, so the same fstab.qcom is
+# also installed into the ramdisk as /fstab.qcom and found via the default
+# lookup path /fstab.<ro.boot.hardware>.
+#
+
+on fs
+    mount_all /vendor/etc/fstab.qcom --early
+
+on late-fs
+    mount_all /vendor/etc/fstab.qcom --late
+
+on boot
+    # QMUX daemon socket areas (qmuxd, one per QMI "port")
+    mkdir /dev/socket/qmux_radio 2770 radio radio
+    mkdir /dev/socket/qmux_audio 2770 media audio
+    mkdir /dev/socket/qmux_bluetooth 2770 bluetooth bluetooth
+    mkdir /dev/socket/qmux_gps 2770 gps gps
+
+    # NETMGR daemon socket area
+    mkdir /dev/socket/netmgr 0750 radio radio
+
+on post-fs-data
+    # Location service state (mq = QMI LOC, xtwifi = IZat XTRA)
+    mkdir /data/misc/location 0770 gps gps
+    mkdir /data/misc/location/mq 0770 gps gps
+    mkdir /data/misc/location/xtwifi 0770 gps gps
+
+# QMUX must be in multiple groups to support external process connections.
+service qmuxd /vendor/bin/qmuxd
+    class main
+    user radio
+    group radio audio bluetooth gps diag
+
+service netmgrd /vendor/bin/netmgrd
+    class main
+    user root
+    group root wifi wakelock radio inet
+
+# Starts the legacy QTI location daemons (IZat/XTRA). loc_launcher starts as
+# root and drops to uid gps itself.
+service loc_launcher /vendor/bin/loc_launcher
+    class late_start
+    user root
+    group gps inet net_raw diag net_admin wifi

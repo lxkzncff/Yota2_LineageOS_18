@@ -1,0 +1,28 @@
+cc_binary {
+    name: "epd-mirror",
+    srcs: ["epd_mirror.cpp"],
+    init_rc: ["epd-mirror.rc"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter"],
+}
+
+cc_binary {
+    name: "epd-manager",
+    srcs: ["epd_manager.cpp"],
+    shared_libs: ["liblog"],
+    cflags: ["-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter"],
+}
+
+android_app {
+    name: "EpdMirror",
+    manifest: "app/AndroidManifest.xml",
+    srcs: ["app/src/**/*.java"],
+    resource_dirs: ["app/res"],
+    platform_apis: true,
+    optimize: {
+        enabled: false,
+    },
+    dex_preopt: {
+        enabled: false,
+    },
+}

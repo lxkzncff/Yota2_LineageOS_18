@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EPD Mirror</string>
+    <string name="title">Зеркало второго экрана</string>
+    <string name="toggle_label">Трансляция на EPD</string>
+    <string name="state_on">Состояние: ВКЛ</string>
+    <string name="state_off">Состояние: ВЫКЛ</string>
+    <string name="state_error">Состояние: нет связи с epd-mirror</string>
+</resources>
