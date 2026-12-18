@@ -71,6 +71,11 @@ DEVICE_MANIFEST_FILE += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.qcom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qcom.rc
 
+# System navigation bar: framework config_showNavigationBar defaults to false
+# on this device; enable it with a static product RRO.
+PRODUCT_PACKAGES += \
+    YotaNavBarOverlay
+
 # Bring-up: make adb reachable over USB from the very first boot, without
 # auth. The default Lineage userdebug build sets ro.adb.secure=1 and
 # persist.sys.usb.config=none, so a fresh install exposes no USB device at all

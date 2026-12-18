@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.yota.overlay.navbar"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="30" />
+
+    <overlay
+        android:targetPackage="android"
+        android:priority="2"
+        android:isStatic="true" />
+
+    <application
+        android:hasCode="false"
+        android:label="Yota navigation bar overlay" />
+</manifest>
