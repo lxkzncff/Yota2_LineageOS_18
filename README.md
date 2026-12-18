@@ -18,6 +18,10 @@
 > LineageOS — товарные знаки соответствующих правообладателей; названия
 > используются только для обозначения совместимого устройства и платформы.
 
+> **Начать работу:** [Readme.1st.ru.md](Readme.1st.ru.md) (русский) ·
+> [Readme.1st.en.md](Readme.1st.en.md) (English). Описание скриптов:
+> [tools/README.ru.md](tools/README.ru.md) · [tools/README.en.md](tools/README.en.md).
+
 ## English summary
 
 This repository is a documentation and source snapshot for the LineageOS 18.1
@@ -48,6 +52,8 @@ with** Yota Devices or The LineageOS Project.
 | [`PUBLISHING.md`](PUBLISHING.md) | Чек-лист публикации и команды для `git push` |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Правила участия, DCO, clean-room и лицензии |
 | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) | Лицензирование проекта и сторонних компонентов |
+| [Readme.1st.ru.md](Readme.1st.ru.md), [Readme.1st.en.md](Readme.1st.en.md) | Быстрый старт для человека: окружение, скрипты, подготовка телефона, vendor blobs |
+| [`tools/`](tools/README.ru.md) | Скрипты сборки и инструкции по их использованию ([ru](tools/README.ru.md), [en](tools/README.en.md)) |
 | [`.gitignore`](.gitignore) | Исключения для образов, APK, build outputs, карантина, логов и ключей |
 
 ## Чего в репозитории нет
@@ -143,6 +149,8 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 
 - [docs/README.md](docs/README.md) — индекс отчётов и пояснения к путям.
 - [docs/BUILD.md](docs/BUILD.md) — инструкция по сборке и подключению к разработке.
+- [Readme.1st.ru.md](Readme.1st.ru.md) / [Readme.1st.en.md](Readme.1st.en.md) — быстрый старт.
+- [tools/README.ru.md](tools/README.ru.md) / [tools/README.en.md](tools/README.en.md) — использование скриптов.
 - [STATUS.md](STATUS.md) — что проверено, что кандидат, что запрещено.
 - [PUBLISHING.md](PUBLISHING.md) — чек-лист публикации и команды для push.
 

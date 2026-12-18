@@ -5,6 +5,12 @@
 получение дерева LineageOS, подключение device tree, ядра и vendor blobs,
 сборку образов и типичные ошибки.
 
+> **Быстрый старт и автоматизация:** для человека — [Readme.1st.ru.md](../Readme.1st.ru.md)
+> ([English](../Readme.1st.en.md)); описание скриптов —
+> [tools/README.ru.md](../tools/README.ru.md)
+> ([English](../tools/README.en.md)). Ниже — ручной маршрут и объяснение того,
+> что эти скрипты делают.
+
 > **Статус порта — ранний bring-up.** На дереве автора образы собирались
 > (2026-12-14…15), но готового загружаемого ROM нет: см.
 > [STATUS.md](../STATUS.md). Успешная сборка ≠ подтверждённая загрузка устройства.
@@ -254,9 +260,11 @@ recovery 18.1 туда не помещается). Из-за этого на з�
 
 ```bash
 mka epd-mirror EpdMirror -j"$(nproc)"
-# модуль YotaEpdShellProto пока не добавлен в PRODUCT_PACKAGES устройства;
-# перед сборкой в образ добавьте его в device.mk (см. README модуля)
+mka epd-manager YotaEpdShellProto -j"$(nproc)"
 ```
+
+`epd-manager` и `YotaEpdShellProto` уже включены в `PRODUCT_PACKAGES` в
+`device.mk`; собирать их в одиночку можно для быстрой проверки изменений.
 
 ## 9. Прошивка и проверка на устройстве
 
@@ -288,9 +296,8 @@ mka epd-mirror EpdMirror -j"$(nproc)"
    - `bootlog/`, `sensors_mock/` — отладочные модули;
    - `gps/`, `rootdir/`, `configs/` — конфиги и init.
 3. Для нового модуля добавьте `Android.bp`/`Android.mk` и модуль в
-   `PRODUCT_PACKAGES` в `device.mk` (пример — `epd-mirror`, `EpdMirror`).
-   Модуль `YotaEpdShellProto` описан в `epd/YotaEpdShell/README.md` и пока не
-   включён в целевой продукт.
+   `PRODUCT_PACKAGES` в `device.mk` (пример — `epd-mirror`, `EpdMirror`,
+   `epd-manager`, `YotaEpdShellProto`).
 4. Синхронизируйте device tree в дерево сборки, соберите нужную цель:
    `mka <module>`, `mka systemimage`, `mka bootimage` или полный `mka bacon`.
 5. Изменения в kernel оформляйте патчем в `tools/patches/` (или отдельно

@@ -6,7 +6,9 @@ YotaPhone 2 (YD201, msm8974) на LineageOS 18.1 / Android 11. Каждый от
 (read-only анализ образов, исходников и логов), а **не** отчёт о готовности
 функций и не инструкция по прошивке.
 
-Инструкция по сборке проекта — [BUILD.md](BUILD.md).
+Быстрый старт для человека — [Readme.1st.ru.md](../Readme.1st.ru.md) /
+[Readme.1st.en.md](../Readme.1st.en.md); инструкция по сборке проекта —
+[BUILD.md](BUILD.md).
 
 > Актуальные статусы артефактов и общее состояние проекта — в
 > [../STATUS.md](../STATUS.md). Если отчёт и STATUS.md расходятся, верьте
@@ -14,6 +16,10 @@ YotaPhone 2 (YD201, msm8974) на LineageOS 18.1 / Android 11. Каждый от
 
 ## Сборка
 
+- [Readme.1st.ru.md](../Readme.1st.ru.md) / [Readme.1st.en.md](../Readme.1st.en.md) —
+  с чего начать: окружение, скрипты, подготовка телефона и vendor blobs;
+- [tools/README.ru.md](../tools/README.ru.md) /
+  [tools/README.en.md](../tools/README.en.md) — как пользоваться скриптами;
 - [BUILD.md](BUILD.md) — подготовка WSL2/Linux-среды, получение LineageOS 18.1,
   подключение `device/yota/yotaphone2`, ядра и vendor blobs, сборка образов и
   известные проблемы.

@@ -23,7 +23,8 @@
   device tree, метаданные known-good, скрипт проверки, инструкция по сборке
   (`docs/BUILD.md`), вспомогательные патчи (`tools/patches/`), лицензии
   (`LICENSE`, `NOTICE`, `LICENSES/GPL-2.0-only.txt`) и правила участия
-  (`CONTRIBUTING.md`).
+  (`CONTRIBUTING.md`), быстрый старт (`Readme.1st.ru.md`, `Readme.1st.en.md`)
+  и скрипты сборки (`tools/*.sh`, `tools/README.ru.md`, `tools/README.en.md`).
 - Бинарные артефакты, карантин, логи и извлечённые файлы в репозиторий не
   добавлялись. `upstream` для `main` настроен на `origin/main`.
 
@@ -33,6 +34,8 @@
 - инструкция по сборке (`docs/BUILD.md`) и вспомогательные патчи (`tools/patches/`);
 - лицензии (`LICENSE`, `NOTICE`, `LICENSES/GPL-2.0-only.txt`) и правила участия
   (`CONTRIBUTING.md`);
+- быстрый старт (`Readme.1st.ru.md`, `Readme.1st.en.md`) и скрипты сборки
+  (`tools/`);
 - исходники device tree (`device/yota/yotaphone2/`), включая EPD;
 - метаданные known-good (`known-good/`) без бинарников;
 - `.gitignore`, `.gitattributes`, `README.md`, `STATUS.md`, `PUBLISHING.md`.
