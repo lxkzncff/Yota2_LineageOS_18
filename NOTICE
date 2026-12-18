@@ -1,0 +1,62 @@
+Yota2_LineageOS_18
+==================
+
+Unofficial LineageOS based build for YotaPhone 2. Not affiliated with Yota
+Devices or The LineageOS Project. YotaPhone and LineageOS are trademarks or
+service marks of their respective owners and are used only to identify the
+compatible device and platform.
+
+Internal identifiers such as the package name com.yota.epdshell, the module
+name YotaEpdShellProto and PRODUCT_BRAND=YotaPhone are retained for build and
+hardware compatibility; they do not indicate affiliation with Yota Devices.
+
+License
+-------
+
+Unless a file or directory states otherwise, original source code and
+documentation contributed to this repository are licensed under the Apache
+License, Version 2.0 (see LICENSE). This is not a single-license repository.
+
+Exceptions and third-party material
+-----------------------------------
+
+* Kernel-related files: device/yota/yotaphone2/kernel/yotaphone2_defconfig and
+  tools/patches/kernel-yota.patch are distributed under GPL-2.0-only (see
+  LICENSES/GPL-2.0-only.txt). The Linux kernel source is not included; it is
+  obtainable from https://github.com/domnescu/android_kernel_yotaphone2,
+  branch Marshmallow_09/08/2017, commit
+  9398c289398271234957ea91a5774fcfc56ce4b1 (GPL-2.0). The patch modifies that
+  GPL-covered source.
+* Files carrying an explicit AOSP/LineageOS copyright or license notice retain
+  that notice and license. Example:
+  device/yota/yotaphone2/configs/permissions/android.hardware.location.gps.xml
+  is Apache-2.0 with its original AOSP header.
+* Some device configuration files were adapted for hardware bring-up from
+  publicly available AOSP/LineageOS sources or from YotaPhone 2 stock Android
+  6.0.1 firmware (for example GPS, init, fstab and property configuration).
+  Their original copyrights and license terms, if any, remain with their
+  respective authors. This project does not claim exclusive rights in those
+  files and does not relicense them under Apache-2.0 unless explicitly marked.
+* All PNG icons in device/yota/yotaphone2/epd/YotaEpdShell/res/drawable-nodpi
+  were drawn for this project; they are not stock firmware artwork and are
+  covered by Apache-2.0.
+* Proprietary Yota APKs, framework classes, native libraries, vendor blobs and
+  firmware are not included. Users who need them must obtain them from a
+  lawfully acquired copy; this repository grants no right to redistribute them.
+* Research reports in docs/ are project-authored analysis. They may quote names,
+  strings and paths from third-party software for identification and
+  interoperability; the reports do not include third-party binaries.
+
+Contributions
+-------------
+
+Contributions are welcome; see CONTRIBUTING.md. Contributions are accepted under
+the license of the file they modify (Apache-2.0 by default) and must include a
+Developer Certificate of Origin sign-off. No CLA is required.
+
+Warranty
+--------
+
+This software and documentation are provided "AS IS", without warranty of any
+kind. This is not a finished ROM and may damage or brick a device. Use at your
+own risk.

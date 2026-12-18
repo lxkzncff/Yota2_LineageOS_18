@@ -24,8 +24,8 @@
   в процессе, mirror — через abstract-сокет `epd_mirror` существующего
   `epd-mirror` daemon (`on`/`off`).
 * `src/com/yota/epdshell/MainActivity.java` — демо-хост на обычном дисплее.
-* `res/drawable-nodpi/*.png` — иконки из стокового SystemUI (lock, mirror,
-  app2front, back, home).
+* `res/drawable-nodpi/*.png` — оригинальные монохромные иконки проекта
+  (lock, mirror, app2front, back, home, camera), Apache-2.0.
 * `Android.bp` — модуль `YotaEpdShellProto` (platform_apis, как `EpdMirror`).
 * `build_apk.sh` — автономная сборка/подпись debug-APK.
 
@@ -82,6 +82,5 @@ APK предназначен только для проверки сборки/�
 * В `EpdShellView` все виджеты — medium (пресет 7); для других пресетов
   геометрия считается, но визуальные размеры текста подстроены под medium.
 * Строки интерфейса — демонстрационные, на русском (см. `res/values/strings.xml`).
-* Иконки `ic_nav_back.png`/`ic_nav_home.png` взяты из `drawable-xxhdpi-v4`
-  SystemUI, остальные — из `drawable-hdpi-v4`; при желании заменить на
-  собственные/векторные (лицензия на стоковые иконки — у правообладателя).
+* Иконки в `res/drawable-nodpi/` созданы для этого проекта и не взяты из
+  стоковой прошивки; они входят в проектную лицензию Apache-2.0.

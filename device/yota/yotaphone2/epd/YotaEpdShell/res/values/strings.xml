@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Yota EPD Shell (prototype)</string>
+    <string name="app_name">EPD Shell (unofficial)</string>
     <string name="weather_city">Москва</string>
     <string name="weather_temp">−3°</string>
     <string name="weather_cond">Снег, ветер 3 м/с</string>

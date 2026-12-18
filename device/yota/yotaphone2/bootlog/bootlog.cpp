@@ -453,23 +453,6 @@ void DrawEpdCenteredText(SkCanvas& canvas, sk_sp<SkTypeface> typeface,
     }
 }
 
-void DrawLineageMark(SkCanvas& canvas, float cx, float cy, float radius,
-                     SkColor color) {
-    SkPaint paint;
-    paint.setAntiAlias(true);
-    paint.setColor(color);
-    paint.setStyle(SkPaint::kStroke_Style);
-    paint.setStrokeCap(SkPaint::kRound_Cap);
-    paint.setStrokeWidth(radius * 0.16f);
-    const SkRect oval = SkRect::MakeLTRB(cx - radius, cy - radius,
-                                         cx + radius, cy + radius);
-    // A broken ring: a clean, modern mark that echoes the LineageOS
-    // circular identity without copying any bitmap artwork.
-    canvas.drawArc(oval, 35.0f, 285.0f, false, paint);
-    paint.setStrokeWidth(radius * 0.07f);
-    canvas.drawArc(oval, 155.0f, 80.0f, false, paint);
-}
-
 int EpdBootAnimMain() {
     EpdFb epd;
     bool opened = false;
@@ -562,14 +545,19 @@ int EpdBootAnimMain() {
             }
         }
 
-        // White branding only becomes visible where the ink has reached it.
+        // White splash text only becomes visible where the ink has reached it.
         // On the white background the same pixels are invisible, which gives
         // the stock-like "text emerges from the ink" effect for free.
-        DrawLineageMark(canvas, W / 2.0f, H * 0.34f, W * 0.145f, SK_ColorWHITE);
-        DrawEpdCenteredText(canvas, typeface, "YotaPhone 2",
-                            H * 0.535f, W * 0.125f, SK_ColorWHITE, W);
-        DrawEpdCenteredText(canvas, typeface, "LINEAGEOS",
-                            H * 0.605f, W * 0.050f, SK_ColorWHITE, W);
+        // Descriptive compatibility notice, not an official brand splash.
+        DrawEpdCenteredText(canvas, typeface, "for YotaPhone 2",
+                            H * 0.420f, W * 0.085f, SK_ColorWHITE, W);
+        DrawEpdCenteredText(canvas, typeface, "LINEAGEOS BASED",
+                            H * 0.535f, W * 0.048f, SK_ColorWHITE, W);
+        DrawEpdCenteredText(canvas, typeface, "UNOFFICIAL",
+                            H * 0.615f, W * 0.048f, SK_ColorWHITE, W);
+        DrawEpdCenteredText(canvas, typeface,
+                            "NOT AFFILIATED WITH YOTA DEVICES OR LINEAGEOS",
+                            H * 0.695f, W * 0.027f, SK_ColorWHITE, W);
 
         const uint8_t* pixels = static_cast<const uint8_t*>(bitmap.getPixels());
         for (int i = 0; i < W * H; i++) {

@@ -1,4 +1,4 @@
-# YotaPhone 2 (YD201 / msm8974) — LineageOS 18.1
+# YotaPhone 2 (YD201 / msm8974) — unofficial LineageOS 18.1 based build
 
 Репозиторий bring-up-материалов по портированию **LineageOS 18.1 (Android 11)** на
 **YotaPhone 2 (YD201, Qualcomm MSM8974 / Snapdragon 801)**: исследовательские
@@ -10,6 +10,14 @@
 > считается только то, что явно помечено как verified в [STATUS.md](STATUS.md)
 > и [known-good/README.md](known-good/README.md).
 
+> **Unofficial LineageOS based build for YotaPhone 2. Not affiliated with Yota
+> Devices or the LineageOS Project.**
+>
+> Это неофициальная сборка на базе LineageOS 18.1 для YotaPhone 2. Проект не
+> связан с Yota Devices и The LineageOS Project и не одобрен ими. YotaPhone и
+> LineageOS — товарные знаки соответствующих правообладателей; названия
+> используются только для обозначения совместимого устройства и платформы.
+
 ## English summary
 
 This repository is a documentation and source snapshot for the LineageOS 18.1
@@ -18,7 +26,8 @@ MSM8974). It contains sanitized research reports, the device tree snapshot and
 known-good metadata only. Prebuilt images, APKs, firmware and the quarantine are
 intentionally excluded. The port is an early work-in-progress and is **not** a
 daily-driver ROM; no complete build is verified. Nothing here is a flashable
-release.
+release. This is an **unofficial LineageOS based** project, **not affiliated
+with** Yota Devices or The LineageOS Project.
 
 ## Устройство
 
@@ -37,6 +46,8 @@ release.
 | [`known-good/`](known-good/README.md) | README, MANIFEST, `CHECKSUMS.sha256`, скрипт проверки и `metadata.json`. **Только метаданные, без бинарников** |
 | [`STATUS.md`](STATUS.md) | Честная матрица статусов артефактов: verified / candidate / quarantine |
 | [`PUBLISHING.md`](PUBLISHING.md) | Чек-лист публикации и команды для `git push` |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Правила участия, DCO, clean-room и лицензии |
+| [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) | Лицензирование проекта и сторонних компонентов |
 | [`.gitignore`](.gitignore) | Исключения для образов, APK, build outputs, карантина, логов и ключей |
 
 ## Чего в репозитории нет
@@ -135,9 +146,21 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 - [STATUS.md](STATUS.md) — что проверено, что кандидат, что запрещено.
 - [PUBLISHING.md](PUBLISHING.md) — чек-лист публикации и команды для push.
 
-## Лицензия и сторонние материалы
+## Лицензия, товарные знаки и участие
 
-Явная лицензия для этого репозитория не установлена. Исходники и документация
-LineageOS/AOSP и сторонние компоненты подчиняются своим лицензиям. Не добавляйте
-в публичный репозиторий проприетарные бинарники, образы и дампы без проверки
-прав и требований к распространению.
+Оригинальный код и документация проекта распространяются по Apache License 2.0,
+если в конкретном файле не указано иное: см. [LICENSE](LICENSE) и
+[NOTICE](NOTICE). Kernel-файлы (`tools/patches/kernel-yota.patch`,
+`device/yota/yotaphone2/kernel/yotaphone2_defconfig`) — GPL-2.0-only: см.
+[LICENSES/GPL-2.0-only.txt](LICENSES/GPL-2.0-only.txt). Файлы AOSP/LineageOS и
+другие сторонние компоненты остаются под своими лицензиями.
+
+Репозиторий **не является единым GPL-2.0-произведением**: AOSP-производные
+компоненты в основном Apache-2.0, а Apache-2.0 несовместим с GPLv2. Поэтому
+собственный userspace/device tree код проекта лицензируется под Apache-2.0;
+только kernel-часть следует GPL-2.0-only.
+
+Участие приветствуется: см. [CONTRIBUTING.md](CONTRIBUTING.md). Требуется
+sign-off по Developer Certificate of Origin; CLA не требуется. Не добавляйте в
+публичный репозиторий проприетарные бинарники, образы, дампы и стоковые ассеты
+без проверки прав и требований к распространению.
