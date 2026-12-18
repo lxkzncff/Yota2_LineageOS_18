@@ -66,6 +66,9 @@ PRODUCT_COPY_FILES += \
 # in PRODUCT_COPY_FILES).
 DEVICE_MANIFEST_FILE += \
     device/yota/yotaphone2/configs/manifest/android.hardware.gnss@1.0-service.legacy.xml
+DEVICE_MANIFEST_FILE += \
+    device/yota/yotaphone2/configs/manifest/android.hardware.audio@2.0.xml \
+    device/yota/yotaphone2/configs/manifest/android.hardware.audio.effect@2.0.xml
 
 # QMI/GNSS init services plus first/second stage mounts.
 PRODUCT_COPY_FILES += \
