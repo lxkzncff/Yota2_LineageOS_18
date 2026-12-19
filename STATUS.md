@@ -1,9 +1,11 @@
 # Статус проекта и артефактов
 
-**Актуально на:** 2026-12-17
-**Общий статус:** ранний bring-up; устройство восстанавливается после инцидента
-с SystemUI, ADB/отладка не завершены. **Готового ROM нет.** Наружу публикуются
-только документация, снимок исходников и метаданные.
+**Актуально на:** 2026-12-19
+**Общий статус:** ранний bring-up, но загрузка и USB ADB восстановлены
+(2026-12-19, `verified-20261219`): устройство доходит до Launcher, ADB
+работает, режим разработчика исправлен. **Готового ROM нет.** Wi-Fi, MTP,
+камера, телефония и другие функции не завершены. Наружу публикуются только
+документация, снимок исходников и метаданные.
 
 Обозначения:
 
@@ -20,13 +22,14 @@
 
 | Артефакт (вне git) | Статус | Что именно подтверждено / ограничение |
 |---|---|---|
-| `boot/dkgetrandom2.img` | **verified** (до инцидента) | Рабочий boot с QCDT/DTB, использовался до инцидента с SystemUI. После инцидента не перепроверялся |
+| `boot/dkgetrandom2.img` | **verified** (2026-12-19) | Рабочий boot с QCDT/DTB; используется в системе `verified-20261219` |
+| `system/verified-20261219/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | **verified** | Рабочая система: загрузка до Launcher (`sys.boot_completed=1`), USB ADB через legacy adbd, исправленный режим разработчика. Не релиз; Wi-Fi/MTP/камера/телефония не завершены |
 | `recovery/recovery_twrp_yd201_alpha2.img` | **verified** | TWRP, используется для ремонта/восстановления |
 | `modem/rmt_storage.stock` | **verified** | Стоковый 6.0.1 `rmt_storage`; после замены модем/QMI перестали циклически падать |
 | `root/su` | **verified** (только отладка) | Lineage `su`; в релиз не добавлять |
 | `epd/epd-manager` | **candidate** | EPD-менеджер; исходники интегрированы в device tree (`PRODUCT_PACKAGES`, `epd-manager.rc`); текущая пересборка ещё не подтверждена на OLED |
 | `epd/YotaEpdShellProto.apk` | **candidate** | EPD-оболочка с active-only pin; проверка на EPD пройдена, на OLED не подтверждена; исходник и продуктовая интеграция в device tree |
-| `system/18.1-work-system.img` | **candidate** | Полный system/vendor из `18.1-work`; прошивался 2026-12-17, загрузка после восстановления не подтверждена |
+| `system/18.1-work-system.img` | **candidate (bacon, не для восстановления)** | Образ OnePlus One (bacon), не Yota; не использовать как основу для восстановления. См. [docs/yota-recovery](docs/yota-recovery/REPORT.md) |
 | `systemui-stock/SystemUI.apk`, `.odex`, `.vdex` | **candidate** | Штатный SystemUI, извлечён из `flash/system.img` (для отката) |
 | `systemui-active/SystemUI.apk`, `.odex`, `.vdex` | **candidate** | SystemUI с active-only pin; проверки на OLED нет |
 | `quarantine/flash-system.img` | **quarantine** | Урезанный system/vendor; **не прошивать** |
@@ -51,9 +54,9 @@ EPD-артефакты выше всё равно числятся как candid
 - Репозиторий содержит **исходники и исследования**, а не готовую прошивку.
 - Ни один полный образ в этой публикации не является «релизом» и не
   гарантирует загрузку.
-- Инцидент с SystemUI и восстановление загрузки ещё не закрыты; информация в
-  отчётах `docs/` — это исследовательский статический анализ. Даты отчётов:
-  2026-12-16/17.
+- Загрузка и USB ADB восстановлены 2026-12-19; рабочая система зафиксирована
+  как `verified-20261219`. Инцидент с SystemUI остаётся историческим, а новые
+  материалы USB ADB/MTP/режима разработчика датированы 2026-12-19.
 - Все статусы «verified» относятся к описанным проверкам в журнале проекта, а
   не к повторной проверке на момент публикации.
 
@@ -66,6 +69,8 @@ EPD-артефакты выше всё равно числятся как candid
   `sensors.qcom`, ADSP/SNS и QMI/IPC Router. См. [docs/yota-sensors](docs/yota-sensors/REPORT.md).
 - **Порядок загрузки:** зависимости сервисов, ADSP, модем, GNSS, USB/ADB.
   См. [docs/yota-bootorder](docs/yota-bootorder/REPORT.md).
+- **MTP/USB:** отсутствуют USB HAL и `UsbService`; план — USB HAL 1.0-basic +
+  legacy MTP/ADB. См. [usb-adb/MTP.md](device/yota/yotaphone2/usb-adb/MTP.md).
 - **GPS/GNSS:** GNSS-движок модемный (QMI LOC); для fix нужен здоровый
   QMI/модем. См. [docs/yota-gps](docs/yota-gps/REPORT.md).
 - **NFC:** в 18.1 отсутствует NFC-стек; предлагается путь на legacy NXP PN544.
@@ -92,6 +97,9 @@ EPD-артефакты выше всё равно числятся как candid
 
 - санитизированные отчёты в `docs/`;
 - снимок `device/yota/yotaphone2/` (исходники, без собранных бинарников);
+- новые инструкции по USB ADB/MTP/режиму разработчика в
+  `device/yota/yotaphone2/usb-adb/`;
+- `known-good/verified-20261219/README.md` (только метаданные, без образов);
 - `known-good/README.md`, `MANIFEST.md`, `CHECKSUMS.sha256`, `scripts/verify.ps1`
   и `metadata.json`;
 - `README.md`, `STATUS.md`, `PUBLISHING.md`, `.gitignore`, `.gitattributes`.
@@ -99,6 +107,7 @@ EPD-артефакты выше всё равно числятся как candid
 ## 5. Что нельзя публиковать
 
 - любые `*.img`, `*.bin`, прошивки, firmware и крупные бинарные артефакты;
+- `adbd.legacy` и другие готовые исполняемые файлы;
 - APK/odex/vdex, `su`, `rmt_storage`, EPD-бинарники и иные готовые
   исполняемые файлы;
 - содержимое `quarantine/` (включая `bad-systemui/`);
@@ -114,7 +123,9 @@ EPD-артефакты выше всё равно числятся как candid
 `<lineage-18.1>`, `<kernel-dk>`, `<home>`, `<userprofile>`), а личный
 пользователь/серийный номер — на `<user>`/`<serial>`. Исходные отчёты и
 исходное дерево в рабочей папке проекта не изменялись. В снимке device tree
-санитизирован только `epd/YotaEpdShell/README.md` (две строки с путями).
+санитизированы `epd/YotaEpdShell/README.md` и новые документы `usb-adb/`
+(локальные пути заменены ссылками на внешний known-good; бинарник
+`adbd.legacy` в публикацию не входит).
 
 `extracted/`-каталоги и `work/`-каталоги отчётов в публикацию не входят:
 в них содержатся извлечённые бинарники, дампы и логи. Из-за этого часть ссылок

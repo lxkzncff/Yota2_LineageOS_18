@@ -1,0 +1,106 @@
+# Working bring-up overlay for YotaPhone 2 (YD201), LineageOS 18.1.
+# USB/ADB works with the legacy TWRP adbd installed at
+# /apex/com.android.adbd/bin/adbd and /dev/android_adb made 0666 before adbd
+# starts (the legacy adbd runs as uid shell and otherwise cannot open the
+# 0600-root device node). The Android 11 APEX adbd does not support the legacy
+# /dev/android_adb transport at all.
+# USB ordering below reproduces the known-good 17.12 boot: pre-enable,
+# ~0.4 s gap, soft_connect, then the stock init.usb.rc adb action starts adbd.
+# usbd is disabled via usbd.rc `disabled`.
+
+on init
+    setprop sys.usb.configfs 0
+    write /sys/class/android_usb/android0/iManufacturer "Yota Devices Limited"
+    write /sys/class/android_usb/android0/iProduct "YD201"
+
+on early-boot
+    setrlimit 8 67108864 67108864
+    setprop dalvik.vm.usejit false
+    setprop dalvik.vm.usejitprofiles false
+    setprop persist.sys.usb.config adb
+    setprop sys.usb.configfs 0
+    chmod 0664 /dev/ion
+    chmod 0666 /dev/kgsl-3d0
+    chmod 0666 /dev/android_adb
+    write /sys/kernel/boot_adsp/boot 1
+    mkdir /persist/sensors 0775 system system
+    chmod 0664 /persist/sensors/sensors_settings
+    start sensors
+    start vendor.audio-hal
+    start rmt_storage
+    start rfs_access
+
+on post-fs-data
+    mkdir /data/misc/sensors 0775 system system
+
+on boot
+    chmod 0666 /dev/android_adb
+    setprop sys.usb.configfs 0
+    setprop sys.usb.config adb
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor 18d1
+    write /sys/class/android_usb/android0/idProduct 4EE7
+    write /sys/class/android_usb/android0/functions adb
+    write /sys/class/android_usb/android0/enable 1
+    start logcat_to_cache
+    stop epd-mirror
+    start bootlog
+    start epdlog
+    exec_start usb_delay
+
+on boot
+    write /sys/class/udc/f9200000.dwc3/soft_connect connect
+
+on property:sys.boot_completed=1
+    stop bootlog
+    stop epdlog
+    start epd-manager
+
+service usb_delay /system/bin/sleep 0.4
+    class core
+    user root
+    disabled
+    oneshot
+
+service rmt_storage /vendor/bin/rmt_storage
+    class core
+    user root
+    disabled
+
+service rfs_access /vendor/bin/rfs_access
+    class core
+    user system
+    group system net_raw
+    disabled
+
+service sensors /system/bin/sensors.qcom
+    class late_start
+    user root
+    group root
+    disabled
+
+service bootlog /system/bin/bootlog
+    class core
+    user root
+    disabled
+    oneshot
+
+service epdlog /system/bin/bootlog --epd-anim
+    user root
+    group graphics drmrpc
+    oneshot
+
+service epd-manager /system/bin/epd-manager
+    class core
+    user root
+    disabled
+
+service logcat_to_cache /system/bin/logcat -b all -v threadtime -f /cache/logcat.txt -r 4096 -n 4
+    class core
+    user root
+    disabled
+
+service fix_graphics_nodes /system/bin/sh -c "chmod 0664 /dev/ion; chmod 0666 /dev/kgsl-3d0 /dev/kgsl-2d0 /dev/kgsl-2d1 2>/dev/null"
+    class core
+    user root
+    oneshot

@@ -7,7 +7,8 @@
 | Статус | Путь во внешнем наборе | Назначение / происхождение | В git |
 |---|---|---|---|
 | verified (до инцидента) | `boot/dkgetrandom2.img` | Рабочий boot с QCDT/DTB; использовался до инцидента с SystemUI | нет |
-| candidate | `system/18.1-work-system.img` | Полный system image из `18.1-work`; прошивался 2026-12-17, загрузка после восстановления не подтверждена | нет |
+| verified (2026-12-19) | `verified-20261219/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | Рабочая система: загрузка до Launcher, USB ADB, исправленный режим разработчика; не релиз | нет |
+| candidate (bacon, не для восстановления) | `system/18.1-work-system.img` | Образ OnePlus One (bacon), не Yota; не использовать для восстановления | нет |
 | verified | `recovery/recovery_twrp_yd201_alpha2.img` | TWRP recovery | нет |
 | verified | `modem/rmt_storage.stock` | Стоковый 6.0.1 `rmt_storage`; модем/QMI стабилизированы | нет |
 | verified (только отладка) | `root/su` | Lineage `su`, setuid root; в релиз не добавлять | нет |

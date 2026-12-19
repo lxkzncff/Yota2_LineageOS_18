@@ -16,6 +16,12 @@ on fs
 on late-fs
     mount_all /vendor/etc/fstab.qcom --late
 
+on early-boot
+    # Legacy adbd runs as uid shell; the kernel creates /dev/android_adb as
+    # 0600 root:root. Without this it cannot open the legacy f_adb transport.
+    # See device/yota/yotaphone2/usb-adb/README.md.
+    chmod 0666 /dev/android_adb
+
 on boot
     # QMUX daemon socket areas (qmuxd, one per QMI "port")
     mkdir /dev/socket/qmux_radio 2770 radio radio

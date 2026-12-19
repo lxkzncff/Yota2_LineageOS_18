@@ -12,20 +12,24 @@
 Правило: **перед прошивкой сверять SHA-256**; `quarantine/` не использовать без
 отдельного разбора.
 
-Состояние на 2026-12-17 (после инцидента с SystemUI/bootloop): устройство ещё
-требует восстановления загрузки; полный `system.img` из `18.1-work` залит, но
-ADB не проверен (в текущей системе нет bind legacy `adbd`; для отладки нужен
-минимальный init-rc).
+Состояние на 2026-12-19: загрузка восстановлена, система `verified-20261219`
+доходит до Launcher (`sys.boot_completed=1`), USB ADB работает через legacy
+adbd, режим разработчика восстановлен. Это не готовый ROM: MTP, Wi-Fi, камера,
+телефония и другие функции требуют отдельной работы.
 
 ## Структура полного внешнего набора
 
 Статусы — см. [MANIFEST.md](MANIFEST.md) и [../STATUS.md](../STATUS.md).
 
-- `boot/dkgetrandom2.img` — **verified (до инцидента)**: рабочий boot с
-  QCDT/DTB, использовался для загрузки и ADB/EPD до инцидента.
-- `system/18.1-work-system.img` — **candidate**: полный system/vendor (audio,
-  configstore, health, keymaster, usb, ...), ещё не подтверждён загрузкой после
-  восстановления.
+- `boot/dkgetrandom2.img` — **verified**: рабочий boot с QCDT/DTB; используется
+  в системе `verified-20261219`.
+- `verified-20261219/` — **verified**: `system.img`/`system.raw.img`, `boot.img`,
+  `packages.xml.fixed`, `user0.xml.fixed`; рабочая система с USB ADB и
+  исправленным режимом разработчика. См.
+  [verified-20261219/README.md](verified-20261219/README.md).
+- `system/18.1-work-system.img` — **candidate (bacon, не для восстановления)**:
+  это образ OnePlus One (bacon), а не Yota; не использовать как основу для
+  восстановления. См. [docs/yota-recovery/REPORT.md](../docs/yota-recovery/REPORT.md).
 - `recovery/recovery_twrp_yd201_alpha2.img` — **verified**: TWRP, используется
   для ремонта.
 - `modem/rmt_storage.stock` — **verified**: стоковый 6.0.1 `rmt_storage`;
@@ -68,10 +72,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\known-good\scripts\verify.
 ожидаемо. Ошибка (код возврата 1) возникает при несовпадении SHA-256 или при
 `-RequireAll` и отсутствии файлов.
 
-`CHECKSUMS.sha256` в этой публикации содержит хэши только **бинарных
-артефактов**. Хэши README/MANIFEST/исходников из исходного локального набора
-не переносились: публикационные версии отличаются, а снимок исходников лежит в
-`device/`. Полные статусы, размеры и SHA-256 также продублированы в
+`CHECKSUMS.sha256` в этой публикации содержит хэши бинарных артефактов и
+data-файлов восстановления. Хэши README/MANIFEST/исходников из исходного
+локального набора не переносились: публикационные версии отличаются, а снимок
+исходников лежит в `device/`. Полные статусы, размеры и SHA-256 также продублированы в
 [metadata.json](metadata.json).
 
 ## Где взять артефакты
@@ -92,10 +96,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\known-good\scripts\verify.
 
 - `fastboot boot <recovery>` загружает TWRP; `fastboot boot <boot>` — рабочий
   boot.
-- Для Android 11 adbd нужен bind legacy adbd на
-  `/apex/com.android.adbd/bin/adbd` (иначе ADB не виден).
-- Не отключать `debug_autoreboot.rc`/bind adbd в системе, пока не восстановлен
-  ADB-доступ.
+- USB ADB: в `/system/bin/adbd` и `/system/apex/com.android.adbd/bin/adbd`
+  должен стоять legacy adbd (TWRP); bind-mount в APEX не работает.
+- `/dev/android_adb` должен быть `0666` до старта adbd; `usbd` отключён.
+  Подробности — [usb-adb/README.md](../device/yota/yotaphone2/usb-adb/README.md).
+- MTP пока не включён: нет USB HAL/`UsbService`; план —
+  [usb-adb/MTP.md](../device/yota/yotaphone2/usb-adb/MTP.md).
 - Стоковый `rmt_storage` заменять 18.1-вариант: 18.1 ищет UIO `oem_data`, а в
   DT Yota его нет.
 - Sensor/ADSP: `/sys/kernel/boot_adsp/boot = 1` должен писать early-boot после

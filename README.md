@@ -5,10 +5,12 @@
 отчёты, снимок `device tree` и проверяемые метаданные known-good-артефактов.
 
 > **Статус: ранний bring-up. Это НЕ готовый ROM и НЕ daily-driver.**
-> На 2026-12-17 устройство всё ещё восстанавливается после инцидента с SystemUI,
-> отладка/ADB не завершены. Готовой прошивки для публикации нет. Проверенным
-> считается только то, что явно помечено как verified в [STATUS.md](STATUS.md)
-> и [known-good/README.md](known-good/README.md).
+> На 2026-12-19 загрузка и USB ADB восстановлены: рабочая система
+> `verified-20261219` доходит до Launcher, ADB работает, режим разработчика
+> исправлен. Wi-Fi, MTP, камера, телефония и другие функции не завершены.
+> Готовой прошивки для публикации нет. Проверенным считается только то, что
+> явно помечено как verified в [STATUS.md](STATUS.md) и
+> [known-good/README.md](known-good/README.md).
 
 > **Unofficial LineageOS based build for YotaPhone 2. Not affiliated with Yota
 > Devices or the LineageOS Project.**
@@ -30,8 +32,10 @@ MSM8974). It contains sanitized research reports, the device tree snapshot and
 known-good metadata only. Prebuilt images, APKs, firmware and the quarantine are
 intentionally excluded. The port is an early work-in-progress and is **not** a
 daily-driver ROM; no complete build is verified. Nothing here is a flashable
-release. This is an **unofficial LineageOS based** project, **not affiliated
-with** Yota Devices or The LineageOS Project.
+release. On 2026-12-19 the working `verified-20261219` system boots to the
+Launcher with USB ADB enabled; hardware support is still incomplete. This is an
+**unofficial LineageOS based** project, **not affiliated with** Yota Devices or
+The LineageOS Project.
 
 ## Устройство
 
@@ -46,7 +50,7 @@ with** Yota Devices or The LineageOS Project.
 | Путь | Содержимое |
 |---|---|
 | [`docs/`](docs/README.md) | Одиннадцать санитизированных исследовательских отчётов и [инструкция по сборке](docs/BUILD.md): сенсоры, порядок загрузки, GPS/GNSS, NFC, камера, модем, Wi-Fi, порт EPD-приложений, пересборка system, восстановление, SIM/RIL; EPD-инструкция для агента |
-| [`device/yota/yotaphone2/`](device/yota/yotaphone2/) | Снимок исходников device tree, включая `epd/` (EPD manager, mirror, YotaEpdShell), `bootlog/`, `sensors_mock/`, GPS-конфиги и kernel defconfig |
+| [`device/yota/yotaphone2/`](device/yota/yotaphone2/) | Снимок исходников device tree, включая `epd/` (EPD manager, mirror, YotaEpdShell), `usb-adb/` (USB ADB, MTP, режим разработчика), `bootlog/`, `sensors_mock/`, GPS-конфиги и kernel defconfig |
 | [`known-good/`](known-good/README.md) | README, MANIFEST, `CHECKSUMS.sha256`, скрипт проверки и `metadata.json`. **Только метаданные, без бинарников** |
 | [`STATUS.md`](STATUS.md) | Честная матрица статусов артефактов: verified / candidate / quarantine |
 | [`PUBLISHING.md`](PUBLISHING.md) | Чек-лист публикации и команды для `git push` |
@@ -85,8 +89,11 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 
 ### Verified (по журналу проекта)
 
-- **boot** `boot/dkgetrandom2.img` — рабочий boot с QCDT/DTB; использовался
-  до инцидента с SystemUI. После инцидента не перепроверялся.
+- **boot** `boot/dkgetrandom2.img` — рабочий boot с QCDT/DTB; используется в
+  системе `verified-20261219`.
+- **system** `system/verified-20261219/` — рабочая система: загрузка до
+  Launcher, USB ADB через legacy adbd, исправленный режим разработчика.
+  Метаданные — [known-good/verified-20261219/README.md](known-good/verified-20261219/README.md).
 - **recovery** `recovery/recovery_twrp_yd201_alpha2.img` — TWRP, применяется
   для ремонта/восстановления.
 - **modem** `modem/rmt_storage.stock` — стоковый 6.0.1 `rmt_storage`; после его
@@ -99,8 +106,8 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 
 ### Candidate (подготовлено, но не подтверждено)
 
-- `system/18.1-work-system.img` — полный system/vendor из `18.1-work`;
-  прошивался 2026-12-17, загрузка после восстановления **не подтверждена**.
+- `system/18.1-work-system.img` — образ OnePlus One (bacon), **не** Yota;
+  не использовать как основу для восстановления.
 - `systemui-stock/` — штатный SystemUI, извлечён из `flash/system.img`
   (для отката).
 - `systemui-active/` — SystemUI с active-only pin; проверки на OLED нет.
@@ -116,8 +123,9 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 
 **Готового полного ROM сейчас нет.** Исследования в `docs/` — это статический
 анализ образов/исходников и планы работ, а не доказательство работы
-соответствующих функций на устройстве. Отчёты датированы 2026-12-16/17 и могут
-частично устареть; актуальный статус — только в [STATUS.md](STATUS.md).
+соответствующих функций на устройстве. Отчёты датированы 2026-12-16/17, новые
+материалы USB ADB/MTP/режима разработчика — 2026-12-19. Актуальный статус —
+только в [STATUS.md](STATUS.md).
 
 ## Сборка и прошивка: ориентиры
 
@@ -142,8 +150,8 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
   (TWRP, boot, legacy adbd, `rmt_storage`) носят характер рабочего журнала и
   находятся в [known-good/README.md](known-good/README.md); это не инструкция
   для новичка и не гарантия восстановления.
-- Устройство и отладка сейчас в процессе восстановления: любые действия с
-  телефоном — на ваш риск.
+- Устройство загружается с рабочей системой `verified-20261219`, но многие
+  функции не готовы: любые действия с телефоном — на ваш риск.
 
 ## Документация
 
@@ -151,6 +159,10 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 - [docs/BUILD.md](docs/BUILD.md) — инструкция по сборке и подключению к разработке.
 - [Readme.1st.ru.md](Readme.1st.ru.md) / [Readme.1st.en.md](Readme.1st.en.md) — быстрый старт.
 - [tools/README.ru.md](tools/README.ru.md) / [tools/README.en.md](tools/README.en.md) — использование скриптов.
+- [usb-adb/README.md](device/yota/yotaphone2/usb-adb/README.md) — воспроизводимая настройка USB ADB;
+- [usb-adb/MTP.md](device/yota/yotaphone2/usb-adb/MTP.md) — статус и план MTP;
+- [usb-adb/USER0-DEVELOPER-OPTIONS.md](device/yota/yotaphone2/usb-adb/USER0-DEVELOPER-OPTIONS.md) — ремонт режима разработчика;
+- [known-good/verified-20261219/README.md](known-good/verified-20261219/README.md) — метаданные рабочего снапшота.
 - [STATUS.md](STATUS.md) — что проверено, что кандидат, что запрещено.
 - [PUBLISHING.md](PUBLISHING.md) — чек-лист публикации и команды для push.
 

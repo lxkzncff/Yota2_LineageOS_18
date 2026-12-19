@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "device": {
     "model": "YotaPhone 2 YD201",
     "codename": "yotaphone2",
@@ -22,14 +22,48 @@
     {
       "id": "boot",
       "status": "verified",
-      "verification_scope": "pre-incident (until the SystemUI incident); not re-verified afterwards",
+      "verification_scope": "used by the working system snapshot verified-20261219",
       "in_git": false,
-      "note": "Working boot image with QCDT/DTB; used before the SystemUI incident.",
+      "note": "Working boot image with QCDT/DTB; used in the working 2026-12-19 system snapshot.",
       "files": [
         {
           "path": "boot/dkgetrandom2.img",
           "size_bytes": 11579392,
           "sha256": "6ea8aabb790bf74d1b0a00ad15dad397054b6006e54c62ff6050693e3457ac22"
+        }
+      ]
+    },
+    {
+      "id": "system-verified-20261219",
+      "status": "verified",
+      "verification_scope": "boot and USB ADB checked on device 2026-12-19; not a release",
+      "in_git": false,
+      "note": "Working system snapshot: boots to Launcher (sys.boot_completed=1), USB ADB works with legacy adbd, developer options repaired. Wi-Fi, MTP, camera and other hardware are not complete.",
+      "files": [
+        {
+          "path": "verified-20261219/system.img",
+          "size_bytes": 1156469888,
+          "sha256": "0cac0cfd153f3ebea0912cf727ed7d7ea5342db6a9438947f845eb982433c5b1"
+        },
+        {
+          "path": "verified-20261219/system.raw.img",
+          "size_bytes": 1610612736,
+          "sha256": "02c39d707a120f43f9f4beec6c9270aedb58432c7e64424a11545c5c4e6e3137"
+        },
+        {
+          "path": "verified-20261219/boot.img",
+          "size_bytes": 11579392,
+          "sha256": "6ea8aabb790bf74d1b0a00ad15dad397054b6006e54c62ff6050693e3457ac22"
+        },
+        {
+          "path": "verified-20261219/packages.xml.fixed",
+          "size_bytes": 559837,
+          "sha256": "40fb4aa38de0cb3cf84b216c553bed9deeaf0e5d4c0a4b0f8650c537ddfc697e"
+        },
+        {
+          "path": "verified-20261219/user0.xml.fixed",
+          "size_bytes": 252,
+          "sha256": "287cb1e04fe325042178a67fab25017896dce4107e45c50b473631e33cf9cd2e"
         }
       ]
     },
@@ -95,7 +129,7 @@
       "id": "system",
       "status": "candidate",
       "in_git": false,
-      "note": "Full system/vendor image from 18.1-work; flashed on 2026-12-17, boot after recovery is not yet confirmed.",
+      "note": "Image from 18.1-work is a OnePlus One (bacon) image, not Yota; do not use it for Yota recovery. See docs/yota-recovery/REPORT.md.",
       "files": [
         {
           "path": "system/18.1-work-system.img",
@@ -192,6 +226,7 @@
     "MANIFEST.md",
     "CHECKSUMS.sha256",
     "metadata.json",
-    "scripts/verify.ps1"
+    "scripts/verify.ps1",
+    "verified-20261219/README.md"
   ]
 }

@@ -24,7 +24,10 @@
   (`docs/BUILD.md`), вспомогательные патчи (`tools/patches/`), лицензии
   (`LICENSE`, `NOTICE`, `LICENSES/GPL-2.0-only.txt`) и правила участия
   (`CONTRIBUTING.md`), быстрый старт (`Readme.1st.ru.md`, `Readme.1st.en.md`)
-  и скрипты сборки (`tools/*.sh`, `tools/README.ru.md`, `tools/README.en.md`).
+  и скрипты сборки (`tools/*.sh`, `tools/README.ru.md`, `tools/README.en.md`),
+  новые материалы USB ADB/MTP/режима разработчика
+  (`device/yota/yotaphone2/usb-adb/`) и метаданные `verified-20261219`
+  (`known-good/verified-20261219/README.md`, без образов).
 - Бинарные артефакты, карантин, логи и извлечённые файлы в репозиторий не
   добавлялись. `upstream` для `main` настроен на `origin/main`.
 
@@ -37,6 +40,10 @@
 - быстрый старт (`Readme.1st.ru.md`, `Readme.1st.en.md`) и скрипты сборки
   (`tools/`);
 - исходники device tree (`device/yota/yotaphone2/`), включая EPD;
+- новые инструкции USB ADB/MTP/режима разработчика
+  (`device/yota/yotaphone2/usb-adb/`);
+- метаданные рабочего снапшота `verified-20261219` (только README/SHA-256, без
+  образов);
 - метаданные known-good (`known-good/`) без бинарников;
 - `.gitignore`, `.gitattributes`, `README.md`, `STATUS.md`, `PUBLISHING.md`.
 
@@ -47,6 +54,7 @@
 
 - `*.img`, `*.bin`, прошивки, firmware, крупные бинарные артефакты;
 - APK/odex/vdex, `su`, `rmt_storage`, EPD-бинарники;
+- `adbd.legacy` и другие готовые исполняемые файлы;
 - `quarantine/` целиком (включая `bad-systemui/`);
 - `extracted/`-каталоги отчётов, дампы, сырые логи устройства;
 - серийные номера, ADB-ключи, пароли/токены, личные абсолютные пути;
