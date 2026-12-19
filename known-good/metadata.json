@@ -183,6 +183,47 @@
           "sha256": "f2a452b57bb95f2afa72389f798c5b07c84ec06aba0a47f8d33f4f59e63bd928"
         }
       ]
+    },
+    {
+      "id": "verified-20261219-sensors",
+      "status": "verified",
+      "version": "2026.12.19.2",
+      "verification_scope": "2026-12-19 device run: Launcher, 24 sensors (AK8963 + libAKM8963.so), MTP+ADB, navigation buttons, ANR/rotation workaround",
+      "in_git": false,
+      "note": "Working system snapshot for version 2026.12.19.2; patched Sensor Box is an addon APK (4PDA addons/). Wi-Fi, media/OMX, camera, telephony, EPD remain incomplete.",
+      "files": [
+        {
+          "path": "verified-20261219-sensors/system.img",
+          "size_bytes": 1156510584,
+          "sha256": "ae482c5b2d19e0ca0b486ef922dfd760ea3dadb83551a72af4385cda83ed3314"
+        },
+        {
+          "path": "verified-20261219-sensors/system.raw.img",
+          "size_bytes": 1610612736,
+          "sha256": "dca016260411ea8e887413edd84f576d0d658f46346e13b925acb05c59f528d2"
+        },
+        {
+          "path": "verified-20261219-sensors/boot.img",
+          "size_bytes": 11579392,
+          "sha256": "6ea8aabb790bf74d1b0a00ad15dad397054b6006e54c62ff6050693e3457ac22"
+        },
+        {
+          "path": "verified-20261219-sensors/packages.xml.fixed",
+          "size_bytes": 559837,
+          "sha256": "40fb4aa38de0cb3cf84b216c553bed9deeaf0e5d4c0a4b0f8650c537ddfc697e"
+        },
+        {
+          "path": "verified-20261219-sensors/user0.xml.fixed",
+          "size_bytes": 252,
+          "sha256": "287cb1e04fe325042178a67fab25017896dce4107e45c50b473631e33cf9cd2e"
+        },
+        {
+          "path": "addons/SensorBox-noads-signed.apk",
+          "size_bytes": 5430758,
+          "sha256": "b27921358b91297fa0066c4cb64177954f4addd293147e7c6a52b53c9e0f0afd",
+          "note": "4PDA addon; not in git"
+        }
+      ]
     }
   ],
   "quarantine": [
@@ -228,5 +269,6 @@
     "metadata.json",
     "scripts/verify.ps1",
     "verified-20261219/README.md"
-  ]
+  ],
+  "version": "2026.12.19.2"
 }

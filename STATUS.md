@@ -3,9 +3,15 @@
 **Актуально на:** 2026-12-19
 **Общий статус:** ранний bring-up, но загрузка и USB ADB восстановлены
 (2026-12-19, `verified-20261219`): устройство доходит до Launcher, ADB
-работает, режим разработчика исправлен. **Готового ROM нет.** Wi-Fi, MTP,
-камера, телефония и другие функции не завершены. Наружу публикуются только
+работает, режим разработчика исправлен. **Готового ROM нет.** Wi-Fi,
+медиа/OMX, камера, телефония и EPD не завершены. Наружу публикуются только
 документация, снимок исходников и метаданные.
+
+**Текущая версия:** `2026.12.19.2` (`verified-20261219-sensors`), см.
+[VERSION](VERSION) и [CHANGELOG.md](CHANGELOG.md). В этой версии дополнительно
+проверены: 24 сенсора, AK8963/`libAKM8963.so`, MTP+ADB, системные кнопки
+Back/Home/Recents, патченный Sensor Box; обход ANR/«перезагрузки» и поворота.
+Wi-Fi, медиа/OMX, камера, телефония и EPD — не завершены.
 
 Обозначения:
 
@@ -24,6 +30,7 @@
 |---|---|---|
 | `boot/dkgetrandom2.img` | **verified** (2026-12-19) | Рабочий boot с QCDT/DTB; используется в системе `verified-20261219` |
 | `system/verified-20261219/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | **verified** | Рабочая система: загрузка до Launcher (`sys.boot_completed=1`), USB ADB через legacy adbd, исправленный режим разработчика. Не релиз; Wi-Fi/MTP/камера/телефония не завершены |
+| `system/verified-20261219-sensors/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | **verified** (2026-12-19, версия `2026.12.19.2`) | Загрузка до Launcher, 24 h/w сенсора (AK8963 + `libAKM8963.so`), MTP+ADB, кнопки Back/Home/Recents, ANR/tombstoned-обход, патченный Sensor Box (addon). Wi-Fi/медиа/камера/телефония не завершены |
 | `recovery/recovery_twrp_yd201_alpha2.img` | **verified** | TWRP, используется для ремонта/восстановления |
 | `modem/rmt_storage.stock` | **verified** | Стоковый 6.0.1 `rmt_storage`; после замены модем/QMI перестали циклически падать |
 | `root/su` | **verified** (только отладка) | Lineage `su`; в релиз не добавлять |

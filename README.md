@@ -5,12 +5,13 @@
 отчёты, снимок `device tree` и проверяемые метаданные known-good-артефактов.
 
 > **Статус: ранний bring-up. Это НЕ готовый ROM и НЕ daily-driver.**
-> На 2026-12-19 загрузка и USB ADB восстановлены: рабочая система
-> `verified-20261219` доходит до Launcher, ADB работает, режим разработчика
-> исправлен. Wi-Fi, MTP, камера, телефония и другие функции не завершены.
-> Готовой прошивки для публикации нет. Проверенным считается только то, что
-> явно помечено как verified в [STATUS.md](STATUS.md) и
-> [known-good/README.md](known-good/README.md).
+> Текущая версия: **`2026.12.19.2`** (снимок `verified-20261219-sensors`).
+> Загрузка до Launcher, USB ADB, MTP+ADB, 24 сенсора (включая AK8963),
+> системные кнопки Back/Home/Recents и патченный Sensor Box проверены на
+> устройстве. Wi-Fi, медиа/OMX, камера, телефония и EPD-стек не завершены.
+> Готовой прошивки в git нет — бинарники и 4PDA-комплект лежат вне
+> репозитория. Проверенным считается только то, что явно помечено как
+> verified в [STATUS.md](STATUS.md) и [known-good/README.md](known-good/README.md).
 
 > **Unofficial LineageOS based build for YotaPhone 2. Not affiliated with Yota
 > Devices or the LineageOS Project.**
@@ -32,10 +33,21 @@ MSM8974). It contains sanitized research reports, the device tree snapshot and
 known-good metadata only. Prebuilt images, APKs, firmware and the quarantine are
 intentionally excluded. The port is an early work-in-progress and is **not** a
 daily-driver ROM; no complete build is verified. Nothing here is a flashable
-release. On 2026-12-19 the working `verified-20261219` system boots to the
-Launcher with USB ADB enabled; hardware support is still incomplete. This is an
+release. Current version: **`2026.12.19.2`** (`verified-20261219-sensors`):
+Launcher boot, USB ADB, MTP+ADB, 24 sensors (including AK8963), system
+navigation buttons and the patched Sensor Box are verified on device; Wi-Fi,
+media/OMX, camera, telephony and EPD remain incomplete. This is an
 **unofficial LineageOS based** project, **not affiliated with** Yota Devices or
 The LineageOS Project.
+
+## Версии и релизы
+
+- Текущая версия — [VERSION](VERSION) (`2026.12.19.2`); история —
+  [CHANGELOG.md](CHANGELOG.md).
+- Схема: дата + номер `YYYY.MM.DD.N`, git-тег `v<версия>`, снимок
+  `verified-<дата>[-суффикс]`, та же версия в 4PDA-комплекте.
+- 4PDA-комплект (образы, TWRP, ремонтные XML, скрипты, addon Sensor Box)
+  лежит вне git; его `README.md` и `SHA256SUMS.txt` соответствуют версии.
 
 ## Устройство
 
@@ -94,6 +106,13 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
 - **system** `system/verified-20261219/` — рабочая система: загрузка до
   Launcher, USB ADB через legacy adbd, исправленный режим разработчика.
   Метаданные — [known-good/verified-20261219/README.md](known-good/verified-20261219/README.md).
+- **system** `system/verified-20261219-sensors/` — текущая версия
+  `2026.12.19.2`: сенсоры 24/24, AK8963 + `libAKM8963.so`, MTP+ADB,
+  системные кнопки, ANR/rotation-обход; метаданные —
+  [known-good/verified-20261219-sensors/README.md](known-good/verified-20261219-sensors/README.md).
+  Детали: [usb-adb/SENSORS.md](device/yota/yotaphone2/usb-adb/SENSORS.md),
+  [usb-adb/SENSORBOX.md](device/yota/yotaphone2/usb-adb/SENSORBOX.md),
+  [usb-adb/MTP.md](device/yota/yotaphone2/usb-adb/MTP.md).
 - **recovery** `recovery/recovery_twrp_yd201_alpha2.img` — TWRP, применяется
   для ремонта/восстановления.
 - **modem** `modem/rmt_storage.stock` — стоковый 6.0.1 `rmt_storage`; после его

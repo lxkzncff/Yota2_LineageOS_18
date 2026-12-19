@@ -4,9 +4,14 @@
 # starts (the legacy adbd runs as uid shell and otherwise cannot open the
 # 0600-root device node). The Android 11 APEX adbd does not support the legacy
 # /dev/android_adb transport at all.
-# USB ordering below reproduces the known-good 17.12 boot: pre-enable,
-# ~0.4 s gap, soft_connect, then the stock init.usb.rc adb action starts adbd.
-# usbd is disabled via usbd.rc `disabled`.
+# Production MTP+ADB overlay: legacy gadget mtp,adb (idProduct 4EE2), USB HAL
+# 1.0-basic + android.hardware.usb.accessory feature, legacy MTP server
+# (MtpDevHandle) on /dev/mtp_usb (0666). usb_mtp_default switches to MTP after
+# boot_completed (legacy UsbHandler resets to adb at boot). ADB is added by
+# UsbDeviceManager when adb_enabled=1. usbd is disabled.
+# IRSC helper runs after ADSP load and before sensors.qcom: without a
+# userspace IRSC port close, QMI client sendmsg blocks forever in
+# wait_for_irsc_completion() (CONFIG_MSM_IPC_ROUTER_SECURITY=y).
 
 on init
     setprop sys.usb.configfs 0
@@ -17,12 +22,14 @@ on early-boot
     setrlimit 8 67108864 67108864
     setprop dalvik.vm.usejit false
     setprop dalvik.vm.usejitprofiles false
-    setprop persist.sys.usb.config adb
+    setprop persist.sys.usb.config mtp,adb
     setprop sys.usb.configfs 0
     chmod 0664 /dev/ion
     chmod 0666 /dev/kgsl-3d0
     chmod 0666 /dev/android_adb
+    chmod 0666 /dev/mtp_usb
     write /sys/kernel/boot_adsp/boot 1
+    exec_start irsc_config
     mkdir /persist/sensors 0775 system system
     chmod 0664 /persist/sensors/sensors_settings
     start sensors
@@ -35,28 +42,78 @@ on post-fs-data
 
 on boot
     chmod 0666 /dev/android_adb
+    chmod 0666 /dev/mtp_usb
     setprop sys.usb.configfs 0
-    setprop sys.usb.config adb
-    write /sys/class/android_usb/android0/enable 0
-    write /sys/class/android_usb/android0/idVendor 18d1
-    write /sys/class/android_usb/android0/idProduct 4EE7
-    write /sys/class/android_usb/android0/functions adb
-    write /sys/class/android_usb/android0/enable 1
-    start logcat_to_cache
+    setprop sys.usb.config mtp,adb
     stop epd-mirror
     start bootlog
     start epdlog
-    exec_start usb_delay
 
-on boot
-    write /sys/class/udc/f9200000.dwc3/soft_connect connect
+on property:sys.usb.config=mtp,adb && property:sys.usb.configfs=0
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor 18d1
+    write /sys/class/android_usb/android0/idProduct 4EE2
+    write /sys/class/android_usb/android0/functions mtp,adb
+    write /sys/class/android_usb/android0/enable 1
+    start adbd
+    setprop sys.usb.state mtp,adb
+
+on property:sys.usb.config=mtp && property:sys.usb.configfs=0
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor 18d1
+    write /sys/class/android_usb/android0/idProduct 4EE1
+    write /sys/class/android_usb/android0/functions mtp
+    write /sys/class/android_usb/android0/enable 1
+    setprop sys.usb.state mtp
+
+on property:sys.usb.config=ptp && property:sys.usb.configfs=0
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor 18d1
+    write /sys/class/android_usb/android0/idProduct 4EE3
+    write /sys/class/android_usb/android0/functions ptp
+    write /sys/class/android_usb/android0/enable 1
+    setprop sys.usb.state ptp
+
+on property:sys.usb.config=ptp,adb && property:sys.usb.configfs=0
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idVendor 18d1
+    write /sys/class/android_usb/android0/idProduct 4EE4
+    write /sys/class/android_usb/android0/functions ptp,adb
+    write /sys/class/android_usb/android0/enable 1
+    start adbd
+    setprop sys.usb.state ptp,adb
 
 on property:sys.boot_completed=1
     stop bootlog
     stop epdlog
+    # Workarounds for the old 3.4 kernel / incomplete Android 11 userspace:
+    # - crash_dump cannot stop native processes (PTRACE_O_TRACECLONE fails) and
+    #   the ANR dump of nativepids therefore kills audioserver, cameraserver,
+    #   media, netd and surfaceflinger; their init onrestart actions restart
+    #   zygote/system_server (a "soft reboot" with unchanged uptime).  Keeping
+    #   tombstoned stopped makes debuggerd fail gracefully and the ANR only
+    #   shows the ANR dialog.  Limitation: no crash tombstones are collected.
+    stop tombstoned
+    # - netmgrd loops because librmnetctl.so is missing; the media stack loops
+    #   because minijail's PR_SET_NO_NEW_PRIVS is unsupported on this kernel.
+    #   These four crash loops add heavy load and ANRs; stop them for stability.
+    stop netmgrd
+    stop vendor.media.omx
+    stop mediaextractor
+    stop media.swcodec
+    # - do not continuously write logcat to /cache on the slow eMMC; the service
+    #   definition remains for manual debugging (`su 0 start logcat_to_cache`).
+    stop logcat_to_cache
     start epd-manager
+    start usb_mtp_default
 
-service usb_delay /system/bin/sleep 0.4
+service usb_mtp_default /system/bin/sh /system/bin/usb_mtp_default.sh
+    class core
+    user root
+    disabled
+    oneshot
+
+service irsc_config /system/bin/irsc_config
     class core
     user root
     disabled

@@ -8,6 +8,7 @@
 |---|---|---|---|
 | verified (до инцидента) | `boot/dkgetrandom2.img` | Рабочий boot с QCDT/DTB; использовался до инцидента с SystemUI | нет |
 | verified (2026-12-19) | `verified-20261219/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | Рабочая система: загрузка до Launcher, USB ADB, исправленный режим разработчика; не релиз | нет |
+| verified (2026-12-19, версия 2026.12.19.2) | `verified-20261219-sensors/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | Загрузка до Launcher, 24 сенсора (AK8963 + `libAKM8963.so`), MTP+ADB, кнопки Back/Home/Recents, ANR/tombstoned-обход, патченный Sensor Box (addon); Wi-Fi/медиа/камера/телефония не завершены | нет |
 | candidate (bacon, не для восстановления) | `system/18.1-work-system.img` | Образ OnePlus One (bacon), не Yota; не использовать для восстановления | нет |
 | verified | `recovery/recovery_twrp_yd201_alpha2.img` | TWRP recovery | нет |
 | verified | `modem/rmt_storage.stock` | Стоковый 6.0.1 `rmt_storage`; модем/QMI стабилизированы | нет |

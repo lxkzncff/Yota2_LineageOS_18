@@ -85,3 +85,45 @@ PRODUCT_PACKAGES += \
 # until the user enables USB debugging in the (possibly broken) UI.
 WITH_ADB_INSECURE := true
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += persist.sys.usb.config=adb
+
+# --- USB / MTP+ADB (yota-34) ------------------------------------------------
+# USB HAL 1.0-basic (UsbService/UsbPortManager) + accessory feature needed for
+# SystemServer to create UsbService. MTP uses the legacy MtpDevHandle fallback
+# on /dev/mtp_usb; see usb-adb/MTP.md.
+PRODUCT_PACKAGES += \
+    android.hardware.usb@1.0-service.basic
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.usb.accessory.xml \
+    $(LOCAL_PATH)/usb-adb/usb_mtp_default.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/usb_mtp_default.sh
+
+# --- Sensors (yota-35) ------------------------------------------------------
+# Legacy QTI sensor HAL + IRSC helper (unblocks QMI when
+# CONFIG_MSM_IPC_ROUTER_SECURITY=y), stock sensor feature permissions, and
+# system-as-root mount points required by fstab (/persist for sns.reg and
+# sensors_settings, /firmware for adsp/modem firmware, /misc).
+# See usb-adb/SENSORS.md and usb-adb/SENSORBOX.md.
+# irsc_config is built from usb-adb/irsc_config.c (usb-adb/build_irsc_config.sh)
+# and is not stored in git; package it only when supplied.
+ifneq ($(wildcard $(LOCAL_PATH)/usb-adb/irsc_config),)
+PRODUCT_PACKAGES += irsc_config
+endif
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/mountpoints/persist/.keep:$(TARGET_COPY_OUT_ROOT)/persist/.keep \
+    $(LOCAL_PATH)/rootdir/mountpoints/firmware/.keep:$(TARGET_COPY_OUT_ROOT)/firmware/.keep \
+    $(LOCAL_PATH)/rootdir/mountpoints/misc/.keep:$(TARGET_COPY_OUT_ROOT)/misc/.keep \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.accelerometer.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.accelerometer.xml \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.compass.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.compass.xml \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.gyroscope.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.gyroscope.xml \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.light.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.light.xml \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.proximity.xml \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.stepcounter.xml \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.sensor.stepdetector.xml
+
+# Stock AKM8963/AKMD library loaded by sensors.qcom for magnetic calibration.
+# Binary is not stored in git; copy it into prebuilts/ (see prebuilts/README.md).
+ifneq ($(wildcard $(LOCAL_PATH)/prebuilts/libAKM8963.so),)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/prebuilts/libAKM8963.so:$(TARGET_COPY_OUT_VENDOR)/lib/libAKM8963.so
+endif
