@@ -5,10 +5,14 @@
 отчёты, снимок `device tree` и проверяемые метаданные known-good-артефактов.
 
 > **Статус: ранний bring-up. Это НЕ готовый ROM и НЕ daily-driver.**
-> Текущая версия: **`2026.12.19.2`** (снимок `verified-20261219-sensors`).
+> Текущая версия: **`2026.12.19.3`** (снимок `verified-20261219-epd`).
 > Загрузка до Launcher, USB ADB, MTP+ADB, 24 сенсора (включая AK8963),
-> системные кнопки Back/Home/Recents и патченный Sensor Box проверены на
-> устройстве. Wi-Fi, медиа/OMX, камера, телефония и EPD-стек не завершены.
+> системные кнопки Android, патченный Sensor Box, новая EPD-оболочка
+> (direct boot, загрузочный спиннер, кнопки back/home/mirror, свайпы,
+> зеркало) и реакция на датчик положения (OLED сверху — тач EPD заблокирован;
+> OLED вниз + power — EPD активен, OLED/его тач заблокированы) проверены на
+> устройстве. Wi-Fi, медиа/OMX, камера, телефония и
+> EPD-стек в целом не завершены.
 > Готовой прошивки в git нет — бинарники и 4PDA-комплект лежат вне
 > репозитория. Проверенным считается только то, что явно помечено как
 > verified в [STATUS.md](STATUS.md) и [known-good/README.md](known-good/README.md).
@@ -33,16 +37,20 @@ MSM8974). It contains sanitized research reports, the device tree snapshot and
 known-good metadata only. Prebuilt images, APKs, firmware and the quarantine are
 intentionally excluded. The port is an early work-in-progress and is **not** a
 daily-driver ROM; no complete build is verified. Nothing here is a flashable
-release. Current version: **`2026.12.19.2`** (`verified-20261219-sensors`):
-Launcher boot, USB ADB, MTP+ADB, 24 sensors (including AK8963), system
-navigation buttons and the patched Sensor Box are verified on device; Wi-Fi,
-media/OMX, camera, telephony and EPD remain incomplete. This is an
+release. Current version: **`2026.12.19.3`** (`verified-20261219-epd`):
+Launcher boot, USB ADB, MTP+ADB, 24 sensors (including AK8963), Android
+navigation buttons, the patched Sensor Box, the new EPD shell (direct boot,
+boot spinner, back/home/mirror buttons, swipes, mirror) and the orientation
+reaction (OLED up -> EPD touch locked; OLED down + power -> EPD active and both
+OLED/its touch locked) are verified on device;
+Wi-Fi, media/OMX, camera, telephony and the EPD stack as a whole remain
+incomplete. This is an
 **unofficial LineageOS based** project, **not affiliated with** Yota Devices or
 The LineageOS Project.
 
 ## Версии и релизы
 
-- Текущая версия — [VERSION](VERSION) (`2026.12.19.2`); история —
+- Текущая версия — [VERSION](VERSION) (`2026.12.19.3`); история —
   [CHANGELOG.md](CHANGELOG.md).
 - Схема: дата + номер `YYYY.MM.DD.N`, git-тег `v<версия>`, снимок
   `verified-<дата>[-суффикс]`, та же версия в 4PDA-комплекте.
@@ -113,6 +121,13 @@ GitHub не принимает файлы больше 100 МБ, поэтому 
   Детали: [usb-adb/SENSORS.md](device/yota/yotaphone2/usb-adb/SENSORS.md),
   [usb-adb/SENSORBOX.md](device/yota/yotaphone2/usb-adb/SENSORBOX.md),
   [usb-adb/MTP.md](device/yota/yotaphone2/usb-adb/MTP.md).
+- **system** `system/verified-20261219-epd/` — текущая версия `2026.12.19.3`:
+  всё из `2026.12.19.2` + новая EPD-оболочка (`YotaEpdShell`, direct boot,
+  спиннер, кнопки back/home/mirror, свайпы, зеркало), `epd-manager` на
+  `on boot` (в т.ч. native boot-спиннер до лаунчера), включённый `epd-mirror`,
+  реакция на датчик положения (OLED сверху — EPD заблокирован; OLED вниз +
+  power — EPD активен). Метаданные —
+  [known-good/verified-20261219-epd/README.md](known-good/verified-20261219-epd/README.md).
 - **recovery** `recovery/recovery_twrp_yd201_alpha2.img` — TWRP, применяется
   для ремонта/восстановления.
 - **modem** `modem/rmt_storage.stock` — стоковый 6.0.1 `rmt_storage`; после его

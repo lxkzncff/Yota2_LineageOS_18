@@ -4,6 +4,5 @@ service epd-manager /system/bin/epd-manager
     group root system graphics input
     disabled
 
-on property:sys.boot_completed=1
-    stop epd-mirror
+on boot
     start epd-manager

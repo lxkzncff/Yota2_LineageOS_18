@@ -45,9 +45,10 @@ on boot
     chmod 0666 /dev/mtp_usb
     setprop sys.usb.configfs 0
     setprop sys.usb.config mtp,adb
-    stop epd-mirror
-    start bootlog
-    start epdlog
+    # EPD stack (yota-38): epd-manager.rc starts epd-manager on boot and
+    # epd-mirror.rc enables epd-mirror at late_start; the new YotaEpdShell
+    # renders the boot spinner/frames itself over fb3.  Do not stop epd-mirror
+    # and do not start the old debug epdlog (it writes the same fb3).
 
 on property:sys.usb.config=mtp,adb && property:sys.usb.configfs=0
     write /sys/class/android_usb/android0/enable 0
@@ -84,8 +85,6 @@ on property:sys.usb.config=ptp,adb && property:sys.usb.configfs=0
     setprop sys.usb.state ptp,adb
 
 on property:sys.boot_completed=1
-    stop bootlog
-    stop epdlog
     # Workarounds for the old 3.4 kernel / incomplete Android 11 userspace:
     # - crash_dump cannot stop native processes (PTRACE_O_TRACECLONE fails) and
     #   the ANR dump of nativepids therefore kills audioserver, cameraserver,
@@ -104,7 +103,6 @@ on property:sys.boot_completed=1
     # - do not continuously write logcat to /cache on the slow eMMC; the service
     #   definition remains for manual debugging (`su 0 start logcat_to_cache`).
     stop logcat_to_cache
-    start epd-manager
     start usb_mtp_default
 
 service usb_mtp_default /system/bin/sh /system/bin/usb_mtp_default.sh
@@ -134,22 +132,6 @@ service sensors /system/bin/sensors.qcom
     class late_start
     user root
     group root
-    disabled
-
-service bootlog /system/bin/bootlog
-    class core
-    user root
-    disabled
-    oneshot
-
-service epdlog /system/bin/bootlog --epd-anim
-    user root
-    group graphics drmrpc
-    oneshot
-
-service epd-manager /system/bin/epd-manager
-    class core
-    user root
     disabled
 
 service logcat_to_cache /system/bin/logcat -b all -v threadtime -f /cache/logcat.txt -r 4096 -n 4

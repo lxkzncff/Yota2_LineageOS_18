@@ -15,6 +15,7 @@
 #include <fcntl.h>
 #include <linux/fb.h>
 #include <linux/input.h>
+#include <math.h>
 #include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -43,6 +44,11 @@ constexpr const char* kTouchDev = "/dev/input/event1";
 constexpr const char* kPowerDev = "/dev/input/event5";
 constexpr const char* kFrontTouchDev = "/dev/input/event0";
 constexpr const char* kBacklightPath = "/sys/class/leds/lcd-backlight/brightness";
+// Written by YotaEpdShell from the accelerometer: "1" = OLED side up,
+// "0" = OLED side down (EPD side up).  Read on every power-key press so the
+// power key selects the screen that is actually facing the user.
+constexpr const char* kOrientationPath =
+        "/data/user_de/0/com.yota.epdshell/files/epd_orientation";
 constexpr uint32_t kMagic = 0x45504431;  // "EPD1"
 constexpr uint32_t kFormatGray8 = 1;
 constexpr int kWidth = 540;
@@ -258,10 +264,56 @@ bool grabInput(int fd, bool grab) {
     return ioctl(fd, EVIOCGRAB, grab ? 1 : 0) == 0;
 }
 
+// True when the OLED side is up (default until the shell writes orientation).
+bool readOledUp() {
+    // /data/local/tmp override is for manual testing only (e.g. while the
+    // phone lies flat on a desk and cannot be flipped physically).
+    const char* paths[] = {
+        "/data/local/tmp/epd_orientation",
+        kOrientationPath,
+    };
+    for (const char* path : paths) {
+        FILE* f = fopen(path, "r");
+        if (f == nullptr) continue;
+        char buf[8] = {};
+        size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+        fclose(f);
+        if (n == 0) continue;
+        return buf[0] != '0';
+    }
+    return true;
+}
+
 int64_t nowMs() {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return static_cast<int64_t>(ts.tv_sec) * 1000 + ts.tv_nsec / 1000000;
+}
+
+// Native boot spinner: drawn by epd-manager from `on boot` until the shell
+// sends its first frame.  This guarantees a spinner ("бублик") on the EPD
+// before the launcher, even when the Android app process starts late.
+void drawBootSpinner(const FbState& fb, int64_t startedAt) {
+    std::vector<uint8_t> gray(static_cast<size_t>(kWidth) * kHeight, 0);
+    const float cx = kWidth / 2.0f;
+    const float cy = kHeight / 2.0f;
+    const float radius = 28.0f;
+    const float thickness = 2.5f;
+    const float phase = static_cast<float>((nowMs() - startedAt) % 1000) / 1000.0f * 360.0f;
+    for (int y = 0; y < kHeight; y++) {
+        for (int x = 0; x < kWidth; x++) {
+            const float dx = x - cx;
+            const float dy = y - cy;
+            const float d = sqrtf(dx * dx + dy * dy);
+            if (d < radius - thickness || d > radius + thickness) continue;
+            const float angle = atan2f(dy, dx) * 180.0f / 3.14159265f;
+            const float rel = fmodf(angle + 360.0f - phase + 720.0f, 360.0f);
+            if (rel < 270.0f) {
+                gray[static_cast<size_t>(y) * kWidth + x] = 255;
+            }
+        }
+    }
+    writeGrayToFb(fb, gray);
 }
 
 void sendEvent(int fd, int32_t type, int32_t action, int32_t x, int32_t y) {
@@ -362,8 +414,16 @@ void processPower(int fd, bool* epdActive, int eventClient, int frontTouchFd) {
         } else if (ev.value == 0 && keyDown) {
             keyDown = false;
             if (nowMs() - downAt < 800) {
-                *epdActive = !*epdActive;
-                LOGI("active display: %s", *epdActive ? "EPD" : "MAIN");
+                // Orientation-aware power:
+                //  - OLED side up (or unknown): stay on / return to MAIN, so
+                //    EPD touch stays locked while OLED is in use;
+                //  - OLED side down (EPD side up): toggle to EPD (unlock EPD
+                //    touch, grab/lock OLED touch, backlight off), or back to
+                //    MAIN if EPD was already active.
+                const bool oledUp = readOledUp();
+                *epdActive = oledUp ? false : !*epdActive;
+                LOGI("power: oled_up=%d active display: %s", oledUp ? 1 : 0,
+                     *epdActive ? "EPD" : "MAIN");
                 sendEvent(eventClient, 2, *epdActive ? 1 : 0, 0, 0);
                 if (frontTouchFd >= 0) {
                     if (!grabInput(frontTouchFd, *epdActive)) {
@@ -453,9 +513,17 @@ int main() {
     int eventClient = -1;
 
     std::vector<uint8_t> previous;
+    bool spinnerActive = true;
+    const int64_t spinnerStart = nowMs();
+    int64_t lastSpinner = 0;
+    LOGI("boot spinner on");
     LOGI("ready (socket %s)", kSocketName);
 
     while (true) {
+        if (spinnerActive && nowMs() - lastSpinner >= 120) {
+            drawBootSpinner(fb, spinnerStart);
+            lastSpinner = nowMs();
+        }
         fd_set rfds;
         FD_ZERO(&rfds);
         FD_SET(listenFd, &rfds);
@@ -468,13 +536,18 @@ int main() {
         if (powerFd > maxFd) maxFd = powerFd;
         struct timeval tv;
         tv.tv_sec = 0;
-        tv.tv_usec = 250000;
+        tv.tv_usec = 100000;
         int r = select(maxFd + 1, &rfds, nullptr, nullptr, &tv);
         if (r > 0 && FD_ISSET(listenFd, &rfds)) {
             int client = accept(listenFd, nullptr, nullptr);
             if (client >= 0) {
                 handleClient(client, fb, &previous);
                 close(client);
+                if (spinnerActive && previous.size() ==
+                        static_cast<size_t>(kWidth) * kHeight) {
+                    spinnerActive = false;
+                    LOGI("boot spinner off (first shell frame)");
+                }
             }
         }
         if (r > 0 && FD_ISSET(eventListenFd, &rfds)) {

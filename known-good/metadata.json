@@ -224,6 +224,41 @@
           "note": "4PDA addon; not in git"
         }
       ]
+    },
+    {
+      "id": "verified-20261219-epd",
+      "status": "verified",
+      "version": "2026.12.19.3",
+      "verification_scope": "2026-12-19 device run after rebuilding/flashing system image: EPD shell direct boot, boot spinner, back/home/mirror buttons, swipes, mirror; previous 2026.12.19.2 features retained",
+      "in_git": false,
+      "note": "System image rebuilt with new YotaEpdShell APK, epd-manager/epd-mirror and rc; boot unchanged. Wi-Fi/media/OMX/camera/telephony/EPD stack overall remain incomplete.",
+      "files": [
+        {
+          "path": "verified-20261219-epd/system.img",
+          "size_bytes": 1156510584,
+          "sha256": "de111d3af1383ad54eefa6c4ee26c6ca08a10eb0b03bf0f20e92af9cb7d0d39a"
+        },
+        {
+          "path": "verified-20261219-epd/system.raw.img",
+          "size_bytes": 1610612736,
+          "sha256": "8d6ffc7be97658993225972bf603e3851f049a182b11a2d403a7d897f145c022"
+        },
+        {
+          "path": "verified-20261219-epd/boot.img",
+          "size_bytes": 11579392,
+          "sha256": "6ea8aabb790bf74d1b0a00ad15dad397054b6006e54c62ff6050693e3457ac22"
+        },
+        {
+          "path": "verified-20261219-epd/packages.xml.fixed",
+          "size_bytes": 559837,
+          "sha256": "40fb4aa38de0cb3cf84b216c553bed9deeaf0e5d4c0a4b0f8650c537ddfc697e"
+        },
+        {
+          "path": "verified-20261219-epd/user0.xml.fixed",
+          "size_bytes": 252,
+          "sha256": "287cb1e04fe325042178a67fab25017896dce4107e45c50b473631e33cf9cd2e"
+        }
+      ]
     }
   ],
   "quarantine": [
@@ -270,5 +305,5 @@
     "scripts/verify.ps1",
     "verified-20261219/README.md"
   ],
-  "version": "2026.12.19.2"
+  "version": "2026.12.19.3"
 }

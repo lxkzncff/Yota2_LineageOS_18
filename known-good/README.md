@@ -12,11 +12,13 @@
 Правило: **перед прошивкой сверять SHA-256**; `quarantine/` не использовать без
 отдельного разбора.
 
-Состояние на 2026-12-19: текущая версия — `2026.12.19.2`
-(`verified-20261219-sensors`). Загрузка до Launcher, 24 сенсора (включая
-AK8963 + `libAKM8963.so`), MTP+ADB, системные кнопки, патченный Sensor Box
-проверены на устройстве. Wi-Fi, медиа/OMX, камера, телефония и EPD требуют
-отдельной работы. Это не готовый ROM.
+Состояние на 2026-12-19: текущая версия — `2026.12.19.3`
+(`verified-20261219-epd`). Загрузка до Launcher, 24 сенсора (включая
+AK8963 + `libAKM8963.so`), MTP+ADB, системные кнопки Android, патченный
+Sensor Box и новая EPD-оболочка (direct boot, загрузочный спиннер,
+back/home/mirror, свайпы, зеркало) проверены на устройстве. Wi-Fi,
+медиа/OMX, камера, телефония и EPD-стек в целом требуют отдельной работы.
+Это не готовый ROM.
 
 ## Структура полного внешнего набора
 
@@ -33,6 +35,12 @@ AK8963 + `libAKM8963.so`), MTP+ADB, системные кнопки, патче�
   `user0.xml.fixed`, `overlay/` (метаданные/копии конфигов, без APK/`.so`).
   Сенсоры 24/24, AK8963/`libAKM8963.so`, MTP+ADB, кнопки, ANR/rotation-обход.
   См. [verified-20261219-sensors/README.md](verified-20261219-sensors/README.md).
+- `verified-20261219-epd/` — **verified**, версия `2026.12.19.3`:
+  `system.img`/`system.raw.img`, `boot.img`, `packages.xml.fixed`,
+  `user0.xml.fixed`. Всё из `2026.12.19.2` + новая EPD-оболочка
+  (`YotaEpdShell`, direct boot, спиннер, back/home/mirror, свайпы, mirror),
+  `epd-manager` на `on boot`, включённый `epd-mirror`. См.
+  [verified-20261219-epd/README.md](verified-20261219-epd/README.md).
 - `system/18.1-work-system.img` — **candidate (bacon, не для восстановления)**:
   это образ OnePlus One (bacon), а не Yota; не использовать как основу для
   восстановления. См. [docs/yota-recovery/REPORT.md](../docs/yota-recovery/REPORT.md).

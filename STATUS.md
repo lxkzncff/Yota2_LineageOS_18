@@ -7,11 +7,15 @@
 медиа/OMX, камера, телефония и EPD не завершены. Наружу публикуются только
 документация, снимок исходников и метаданные.
 
-**Текущая версия:** `2026.12.19.2` (`verified-20261219-sensors`), см.
+**Текущая версия:** `2026.12.19.3` (`verified-20261219-epd`), см.
 [VERSION](VERSION) и [CHANGELOG.md](CHANGELOG.md). В этой версии дополнительно
 проверены: 24 сенсора, AK8963/`libAKM8963.so`, MTP+ADB, системные кнопки
-Back/Home/Recents, патченный Sensor Box; обход ANR/«перезагрузки» и поворота.
-Wi-Fi, медиа/OMX, камера, телефония и EPD — не завершены.
+Android, патченный Sensor Box, новая EPD-оболочка (direct boot, загрузочный
+спиннер, кнопки back/home/mirror, свайпы, зеркало) и реакция на датчик
+положения (OLED сверху — EPD заблокирован, виджеты работают; OLED вниз +
+power — EPD активен, OLED и его тач заблокированы); обход ANR/«перезагрузки»
+и поворота. Wi-Fi, медиа/OMX, камера, телефония и EPD-стек в целом — не
+завершены.
 
 Обозначения:
 
@@ -31,6 +35,7 @@ Wi-Fi, медиа/OMX, камера, телефония и EPD — не заве
 | `boot/dkgetrandom2.img` | **verified** (2026-12-19) | Рабочий boot с QCDT/DTB; используется в системе `verified-20261219` |
 | `system/verified-20261219/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | **verified** | Рабочая система: загрузка до Launcher (`sys.boot_completed=1`), USB ADB через legacy adbd, исправленный режим разработчика. Не релиз; Wi-Fi/MTP/камера/телефония не завершены |
 | `system/verified-20261219-sensors/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | **verified** (2026-12-19, версия `2026.12.19.2`) | Загрузка до Launcher, 24 h/w сенсора (AK8963 + `libAKM8963.so`), MTP+ADB, кнопки Back/Home/Recents, ANR/tombstoned-обход, патченный Sensor Box (addon). Wi-Fi/медиа/камера/телефония не завершены |
+| `system/verified-20261219-epd/` (`system.img`, `system.raw.img`, `boot.img`, `packages.xml.fixed`, `user0.xml.fixed`) | **verified** (2026-12-19/20, версия `2026.12.19.3`) | Всё из `2026.12.19.2` + YotaEpdShell (fullscreen, screensaver, Sudoku, direct boot, спиннер, back/home/mirror, свайпы, mirror), native boot-спиннер `epd-manager` до лаунчера, `epd-manager` на `on boot`, `epd-mirror` включён, реакция на датчик положения (OLED сверху — EPD locked; OLED вниз + power — EPD active, OLED/тач locked) |
 | `recovery/recovery_twrp_yd201_alpha2.img` | **verified** | TWRP, используется для ремонта/восстановления |
 | `modem/rmt_storage.stock` | **verified** | Стоковый 6.0.1 `rmt_storage`; после замены модем/QMI перестали циклически падать |
 | `root/su` | **verified** (только отладка) | Lineage `su`; в релиз не добавлять |

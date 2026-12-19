@@ -14,6 +14,75 @@
 - в 4PDA-комплект входят только `boot.img`, `system.img`, TWRP, ремонтные
   XML, скрипты и (опционально) addon-APK; исходники/отчёты — в этом git.
 
+## 2026.12.19.3 — EPD-shell: полноэкранные фреймы, direct boot, спиннер, навигация
+
+Снимок: `verified-20261219-epd`; `boot.img` не менялся (`dkgetrandom2`,
+`6ea8aabb…`). Базой послужил проверенный `2026.12.19.2`; system image
+пересобран с новыми EPD-компонентами (не только APK).
+
+### Добавлено / изменено
+
+- **YotaEpdShell** (`YotaEpdShellProto`, system app):
+  - полноэкранные фреймы 540×960, заставка (screensaver), Sudoku, менеджер
+    виджетов/настроек/погоды;
+  - **direct boot**: `BootReceiver`/`EpdShellService` с `directBootAware` и
+    `LOCKED_BOOT_COMPLETED` — оболочка стартует до лаунчера;
+  - загрузочный **спиннер** («бублик») на EPD (loading-кадр ~1.8 с);
+  - нижняя панель: **назад / домой (или замок) / зеркало**, свайпы для
+    переключения страниц, тач-обработка;
+  - mirror-режим через `epd_mirror` (кнопка «зеркало»).
+- **Загрузочный спиннер до лаунчера**: `epd-manager` стартует на `on boot` и
+  сам рисует вращающийся «бублик» на EPD до первого кадра shell. На этом
+  ROM лаунчер стартует раньше app-процесса, поэтому native-спиннер — то, что
+  реально видно на EPD в начале загрузки; затем его сменяет loading-кадр
+  `YotaEpdShell`.
+- **Реакция на датчик положения** (`LSM330D Accelerometer`):
+  - OLED сверху и включён → тач EPD **заблокирован**, виджеты работают;
+    front touch активен;
+  - OLED перевёрнут вниз + **power** → активный экран переключается на EPD:
+    OLED гаснет (backlight 0), его тач захватывается/блокируется, тач EPD
+    разблокируется (back/home/mirror, свайпы);
+  - OLED сверху + power → остаётся/возвращается MAIN, EPD снова заблокирован;
+  - `YotaEpdShell` пишет `epd_orientation` (`1` — OLED сверху, `0` — EPD
+    сверху) в device-protected storage по акселерометру (порог ±3 м/с²;
+    при OLED сверху Z ≈ +10.9). Для стендовой проверки без переворота
+    `epd-manager` читает override `/data/local/tmp/epd_orientation` (в образ
+    не входит; на устройстве удалён).
+- **epd-manager.rc**: `epd-manager` стартует на `on boot` (а не только на
+  `boot_completed`); дублирующие определения из `debug_autoreboot.rc` удалены.
+- **epd-mirror.rc**: `epd-mirror` снова включён (`late_start`, без `disabled`).
+- **debug_autoreboot.rc**: не останавливает `epd-mirror`, не запускает старый
+  debug `epdlog`/`bootlog` (он писал в тот же `fb3`), убраны дубли сервисов.
+- **system.img** пересобран и прошит; в образ входят новые APK, native
+  `epd-manager`/`epd-mirror`, rc и обновлённый `debug_autoreboot.rc`.
+
+### Проверка (на устройстве)
+
+- `epd-manager` и `epd-mirror` — `running`; `epdlog` не запущен.
+  `BootReceiver` получает `LOCKED_BOOT_COMPLETED` (`am_proc_start` 00:17:31),
+  `EpdShellService` — foreground; `BOOT_COMPLETED` приходит вторым.
+  На этом ROM лаунчер стартует раньше (00:16:58), поэтому «бублик» до
+  лаунчера рисует native `epd-manager`; кадры загрузки подтверждают
+  вращающийся спиннер.
+- **OLED сверху / on**: EPD показывает виджеты + back/замок/mirror; тач EPD
+  игнорируется, часы обновляются; front touch активен.
+- **OLED вниз + power** (стендовая проверка override `0`):
+  `power: oled_up=0 active display: EPD`; backlight 0; EPD разблокирован;
+  свайп page0→page1, back → page0, mirror → показывает передний экран и
+  снимается тапом по нижней панели.
+- **OLED сверху + power** (`oled_up=1`): `active display: MAIN`; EPD
+  заблокирован, свайпы игнорируются; OLED включается.
+- Sensor: `orientation sensor registered=true`, `orientation z=10.88
+  oledUp=true`; акселерометр активен в `dumpsys sensorservice` для
+  `EpdShellService`.
+- Физический переворот при проверке не выполнялся (телефон лежал OLED вверх):
+  ветка «OLED вниз» проверена override-файлом, реальный сенсор — на OLED-up.
+- Кнопки «назад», «домой», «зеркало», свайпы и mirror проверены; mirror
+  показывает передний экран на EPD.
+- Остальные проверенные функции `2026.12.19.2` (сенсоры, AK8963, MTP+ADB,
+  кнопки Android, обход ANR/поворота) сохранены; ограничения те же
+  (Wi-Fi, медиа/OMX, камера, телефония, EPD-стек — в развитии).
+
 ## 2026.12.19.2 — sensors / MTP / nav / AK8963 / SensorBox
 
 Снимок: `verified-20261219-sensors` (system SHA-256 см. `known-good/` и

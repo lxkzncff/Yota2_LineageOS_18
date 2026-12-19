@@ -4,8 +4,13 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.net.LocalSocket;
 import android.net.LocalSocketAddress;
 import android.os.Handler;
@@ -19,6 +24,8 @@ import android.view.View;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
@@ -33,18 +40,62 @@ public final class EpdShellService extends Service {
     private static final int WIDTH = EpdSpec.WIDTH;
     private static final int HEIGHT = EpdSpec.HEIGHT;
     private static final long FRAME_INTERVAL_MS = 1000L;
+    private static final long LOADING_FRAME_INTERVAL_MS = 120L;
+    private static final long LOADING_DURATION_MS = 1800L;
+    private static final String ORIENTATION_FILE = "epd_orientation";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private EpdShellView view;
+    private LocalEpdBackend backend;
+    private SensorManager sensorManager;
+    private Sensor accelerometer;
+    private File orientationFile;
+    private boolean lastOledUp = true;
+    private boolean orientationKnown;
     private boolean frameErrorLogged;
     private volatile boolean running = true;
     private Thread eventThread;
+    private long loadingStartedAt;
+    private boolean loading = true;
+
+    // The accelerometer reports +g along Z when the OLED side faces up and
+    // -g when the phone lies with the EPD side up.  epd-manager reads this
+    // file on every power-key press to decide whether power switches to EPD
+    // (EPD side up) or stays on the OLED (OLED side up, EPD touch locked).
+    private final SensorEventListener orientationListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            if (event.sensor.getType() != Sensor.TYPE_ACCELEROMETER) return;
+            float z = event.values[2];
+            boolean up;
+            if (z > 3.0f) {
+                up = true;
+            } else if (z < -3.0f) {
+                up = false;
+            } else {
+                return;
+            }
+            if (!orientationKnown || up != lastOledUp) {
+                Log.i(TAG, "orientation z=" + z + " oledUp=" + up);
+                writeOrientation(up);
+            }
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
+    };
 
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            if (loading && SystemClock.uptimeMillis() - loadingStartedAt >= LOADING_DURATION_MS) {
+                loading = false;
+                view.setLoading(false);
+            }
             renderAndSend();
-            handler.postDelayed(this, FRAME_INTERVAL_MS);
+            handler.postDelayed(this, loading
+                    ? LOADING_FRAME_INTERVAL_MS : FRAME_INTERVAL_MS);
         }
     };
 
@@ -52,12 +103,22 @@ public final class EpdShellService extends Service {
     public void onCreate() {
         super.onCreate();
         view = new EpdShellView(this);
+        backend = new LocalEpdBackend();
+        view.setBackend(backend);
+        view.setInteractiveFullscreen(true);
+        loadingStartedAt = SystemClock.uptimeMillis();
+        view.setLoading(true);
+        view.setSlotClickListener((pageIndex, slotIndex, widget) ->
+                WidgetLauncher.open(this, widget));
+        view.setSettingsClickListener((pageIndex, slotIndex, widget) ->
+                openWidgetSettings(pageIndex, slotIndex));
         int widthSpec = View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY);
         int heightSpec = View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY);
         view.measure(widthSpec, heightSpec);
         view.layout(0, 0, WIDTH, HEIGHT);
         createNotificationChannel();
         startEventThread();
+        startOrientationSensor();
     }
 
     @Override
@@ -75,7 +136,56 @@ public final class EpdShellService extends Service {
         if (eventThread != null) {
             eventThread.interrupt();
         }
+        if (sensorManager != null && orientationListener != null) {
+            try {
+                sensorManager.unregisterListener(orientationListener);
+            } catch (Exception ignored) {
+            }
+        }
         super.onDestroy();
+    }
+
+    private void startOrientationSensor() {
+        try {
+            orientationFile = new File(createDeviceProtectedStorageContext().getFilesDir(),
+                    ORIENTATION_FILE);
+            if (!orientationFile.exists()) {
+                writeOrientation(true);
+            }
+            sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            if (sensorManager == null) {
+                Log.w(TAG, "no SensorManager; orientation defaults to OLED up");
+                return;
+            }
+            accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            if (accelerometer == null) {
+                Log.w(TAG, "no accelerometer; orientation defaults to OLED up");
+                return;
+            }
+            boolean ok = sensorManager.registerListener(orientationListener, accelerometer,
+                    SensorManager.SENSOR_DELAY_UI);
+            Log.i(TAG, "orientation sensor registered=" + ok);
+        } catch (Exception e) {
+            Log.w(TAG, "orientation sensor setup failed: " + e.getMessage());
+        }
+    }
+
+    private void writeOrientation(boolean oledUp) {
+        lastOledUp = oledUp;
+        orientationKnown = true;
+        try {
+            if (orientationFile == null) {
+                orientationFile = new File(createDeviceProtectedStorageContext().getFilesDir(),
+                        ORIENTATION_FILE);
+            }
+            File parent = orientationFile.getParentFile();
+            if (parent != null) parent.mkdirs();
+            try (FileOutputStream out = new FileOutputStream(orientationFile)) {
+                out.write((oledUp ? "1\n" : "0\n").getBytes());
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "cannot write orientation: " + e.getMessage());
+        }
     }
 
     @Override
@@ -84,6 +194,10 @@ public final class EpdShellService extends Service {
     }
 
     private void renderAndSend() {
+        if (backend != null && backend.isMirroring()) {
+            return;
+        }
+        view.reloadConfig(this);
         Bitmap bitmap = view.renderToBitmap();
         try {
             sendFrame(bitmap);
@@ -95,6 +209,18 @@ public final class EpdShellService extends Service {
             }
         } finally {
             bitmap.recycle();
+        }
+    }
+
+    private void openWidgetSettings(int pageIndex, int slotIndex) {
+        Intent intent = new Intent(this, WidgetSettingsActivity.class)
+                .putExtra(WidgetSettingsActivity.EXTRA_PAGE, pageIndex)
+                .putExtra(WidgetSettingsActivity.EXTRA_SLOT, slotIndex)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.w(TAG, "cannot open widget settings: " + e.getMessage());
         }
     }
 
@@ -178,6 +304,14 @@ public final class EpdShellService extends Service {
     private void dispatchTouch(int action, int x, int y) {
         Log.d(TAG, "touch action=" + action + " x=" + x + " y=" + y
                 + " locked=" + view.isLocked() + " page=" + view.getPageIndex());
+        if (backend != null && backend.isMirroring()) {
+            // The mirror daemon owns the EPD frame now. A tap on the
+            // bottom navigation strip returns control to the shell.
+            if (action == 0 && y >= 908) {
+                view.toggleMirroring();
+            }
+            return;
+        }
         int motionAction;
         switch (action) {
             case 0:

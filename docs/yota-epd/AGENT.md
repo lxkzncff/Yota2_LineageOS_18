@@ -1,5 +1,29 @@
 # Инструкция агенту: EPD-стек YotaPhone 2 (LineageOS 18.1)
 
+> **Актуально для версии 2026.12.19.3 (`verified-20261219-epd`):**
+> `YotaEpdShell` теперь полноценная system-оболочка с fullscreen-кадрами,
+> заставкой, Sudoku, `directBootAware`/`LOCKED_BOOT_COMPLETED`, загрузочным
+> спиннером и нижней панелью **назад / домой (замок) / зеркало** + свайпы.
+> `epd-manager` стартует на `on boot` (см. `epd-manager.rc`), `epd-mirror`
+> включён (`epd-mirror.rc`, `late_start`). Старые debug `bootlog`/`epdlog`
+> из `debug_autoreboot.rc` больше не запускаются (они писали в тот же fb3);
+> дубли `service epd-manager` удалены. Ниже — исходная инструкция; проверки
+> `epdlog`/`bootlog` относятся только к ручному debug-запуску.
+>
+> **Boot spinner / orientation (актуально):** `epd-manager` сам рисует
+> вращающийся «бублик» на `fb3` с `on boot` до первого кадра shell (это
+> гарантирует спиннер на EPD до лаунчера; shell-процесс на этом ROM
+> стартует позже лаунчера). `YotaEpdShell` слушает акселерометр и пишет
+> `/data/user_de/0/com.yota.epdshell/files/epd_orientation` (`1` — OLED
+> сверху, `0` — EPD сверху, порог ±3 м/с²). `epd-manager` читает его при
+> нажатии power: OLED сверху → MAIN (тач EPD заблокирован, виджеты идут);
+> OLED вниз → EPD active (OLED backlight 0, front touch grabbed, EPD touch
+> unlocked; повторное нажатие — обратно MAIN). Для теста без переворота
+> можно положить override в `/data/local/tmp/epd_orientation` (`0`/`1`);
+> файл в образ не входит. Кадры проверки — в `docs/yota-epd/captures/`.
+> `epd-manager`/`epd-mirror` работают из `u:r:init:s0` (permissive) —
+> предупреждения init про label ожидаемы.
+
 Эта инструкция для следующего агента, который будет заниматься EPD на
 YotaPhone 2 (YD201, msm8974, Android 11). Она объясняет, что уже есть, зачем
 это нужно и как безопасно собирать/проверять.

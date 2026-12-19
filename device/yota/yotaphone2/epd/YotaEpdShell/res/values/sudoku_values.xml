@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#ff000000</color>
+    <color name="white">#ffffffff</color>
+    <dimen name="field_divider_large">3px</dimen>
+    <dimen name="field_divider_small">1px</dimen>
+    <dimen name="field_labels_size">16dip</dimen>
+    <dimen name="number_panel_text_size">24dip</dimen>
+    <dimen name="sudoku_board">491px</dimen>
+    <string name="sudoku_replay">Заново</string>
+    <string name="sudoku_loading">Генерация…</string>
+    <string name="sudoku_solved">Решено!</string>
+</resources>

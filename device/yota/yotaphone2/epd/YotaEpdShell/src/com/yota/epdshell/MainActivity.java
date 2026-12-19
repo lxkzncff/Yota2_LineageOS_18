@@ -1,6 +1,7 @@
 package com.yota.epdshell;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -16,6 +17,12 @@ public final class MainActivity extends Activity implements EpdShellView.Listene
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         shellView = new EpdShellView(this);
         shellView.setListener(this);
+        shellView.setSlotClickListener((pageIndex, slotIndex, widget) ->
+                WidgetLauncher.open(this, widget));
+        shellView.setSettingsClickListener((pageIndex, slotIndex, widget) ->
+                startActivity(new Intent(this, WidgetSettingsActivity.class)
+                        .putExtra(WidgetSettingsActivity.EXTRA_PAGE, pageIndex)
+                        .putExtra(WidgetSettingsActivity.EXTRA_SLOT, slotIndex)));
         setContentView(shellView);
     }
 
@@ -23,6 +30,7 @@ public final class MainActivity extends Activity implements EpdShellView.Listene
     protected void onResume() {
         super.onResume();
         hideSystemUi();
+        shellView.reloadConfig(this);
         backend = new LocalEpdBackend();
         shellView.setBackend(backend);
     }
